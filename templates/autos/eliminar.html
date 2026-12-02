@@ -6,7 +6,7 @@
     <div class="card border-danger shadow-sm">
       <div class="card-header bg-danger text-white"><h1 class="h4 mb-0">¿Eliminar este auto?</h1></div>
       <img src="{{ auto.imagen }}" class="card-img-top auto-img" alt="{{ auto.nombre }}"
-           onerror="this.src='{{ url_for('static', filename='img/default-car.jpg') }}'">
+           onerror="this.src='{{ url_for('static', filename='img/default-car.svg') }}'">
       <div class="card-body">
         <h5>{{ auto.nombre }}</h5>
         <p class="mb-1">Categoría: {{ auto.categoria }} · Precio: $ {{ '{:,.2f}'.format(auto.precio_base) }}</p>

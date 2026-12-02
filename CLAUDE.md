@@ -7,8 +7,8 @@ de concesionario de autos. Equipo de 3. Daniel escribe la app con Claude Code; M
 archivos por la web de GitHub:
 
 - Mateo (base de datos): `seed.py`, `consultas.py`, `docs/modelo_datos.md`, `docs/consultas_mongo.md`
-- Fernando (diseño y documentación): `templates/base.html`, `templates/index.html`, `templates/404.html`,
-  `static/css/styles.css`, `static/img/default-car.jpg`, `README.md`, `docs/manual_usuario.md`, `docs/guion_video.md`
+- Fernando (diseño y documentación): `templates/base.html`, `templates/index.html`, `templates/error.html`,
+  `static/css/style.css`, `static/img/default-car.svg`, `README.md`, `docs/manual_usuario.md`, `docs/guion_video.md`
 
 NO reescribas los archivos de los compañeros. Intégralos tal cual; si algo no encaja (un nombre de variable,
 un enlace), haz el cambio mínimo y avísame qué cambiaste para que se lo diga a ellos. Hasta que lleguen,
@@ -18,7 +18,7 @@ usa versiones provisionales mínimas de base.html e index.html.
 - CRUD de autos, cada acción en su página: `/autos`, `/autos/new`, `/autos/<id>`, `/autos/<id>/edit`,
   `/autos/<id>/delete` (GET muestra confirmación, POST borra).
 - Imagen: URL o subida de archivo a `static/uploads/` (secure_filename, solo jpg/jpeg/png/webp).
-  Si falta, usar `static/img/default-car.jpg`.
+  Si falta, usar `static/img/default-car.svg`.
 - Filtros combinables en `/autos` (por querystring GET): `categoria`, `q` (texto en marca o modelo,
   sin distinguir mayúsculas), `precio_min`, `precio_max`. El formulario conserva los valores elegidos.
 - Flask + pymongo + Jinja2 + Bootstrap 5.3 (CDN). Código organizado en módulos con Blueprints.
@@ -61,12 +61,12 @@ No hay login ni contraseñas: clientes y vendedores son `usuarios` con rol. El m
 
 ## Estructura
 ```
-app.py              # create_app(), registra blueprints, errorhandler 404 → 404.html
+app.py              # create_app(), registra blueprints, errorhandler 404/413 → error.html (recibe `code`)
 database.py         # de Mateo: dbConnection() lee MONGO_URI y MONGO_DB del .env
 models/             # auto.py (modelos_autos), usuario.py, venta.py, oferta.py (clase con to_db() como product.py del video)
 routes/             # autos.py, ventas.py, clientes.py, ofertas.py, dashboard.py, main.py (Blueprints)
-templates/          # base.html, index.html, 404.html, autos/, ventas/, clientes/, ofertas/, dashboard.html
-static/             # css/styles.css, img/default-car.jpg, uploads/ (con .gitkeep)
+templates/          # base.html, index.html, error.html, autos/ (con _tarjeta.html), ventas/, clientes/, ofertas/, dashboard.html
+static/             # css/style.css, img/default-car.svg, uploads/ (con .gitkeep)
 seed.py, consultas.py, docs/, README.md, requirements.txt, .env.example, .gitignore
 ```
 
@@ -109,7 +109,7 @@ para que la factura histórica no cambie si después cambia el precio, el descue
 Reglas de uso:
 - Precio = `precio_base`. Precio con oferta = aplicar el primer descuento con `activo: true` y la fecha de hoy
   entre `fecha_inicio` y `fecha_fin` (porcentaje → `precio_base * (1 - valor/100)`; monto_fijo → `precio_base - valor`).
-- Imagen: al subir archivo o poner URL se guarda en `imagenes_url`. Mostrar `imagenes_url[0]` o `static/img/default-car.jpg`.
+- Imagen: al subir archivo o poner URL se guarda en `imagenes_url`. Mostrar `imagenes_url[0]` o `static/img/default-car.svg`.
 - Colores del modelo = colores distintos de sus unidades. Kilometraje y placa son de cada unidad.
 - Stock disponible = unidades con `estado: "disponible"`. Con placa / sin placa = `placa` no nula / nula.
 - Lote (R4) = agregar N unidades con `$push: {"unidades": {"$each": [...]}}`, cada una con su `unidad_id` nuevo.

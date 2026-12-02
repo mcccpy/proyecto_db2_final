@@ -26,5 +26,6 @@ def inicio():
                     'auto_id': a['_id'],
                     'precio_base': a['precio_base'],
                     'precio_final': a['precio_final'],
+                    'auto': a,   # el auto completo, para dibujar su tarjeta
                 })
     return render_template('index.html', conectado=conectado, autos=autos, ofertas=ofertas)

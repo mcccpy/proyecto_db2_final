@@ -31,10 +31,14 @@ def create_app():
     app.register_blueprint(ofertas_bp)
     app.register_blueprint(dashboard_bp)
 
-    # Página para rutas que no existen
+    # Páginas de error con el diseño de Fernando (error.html recibe el código)
     @app.errorhandler(404)
     def pagina_no_encontrada(e):
-        return render_template('404.html'), 404
+        return render_template('error.html', code=404), 404
+
+    @app.errorhandler(413)
+    def archivo_muy_grande(e):
+        return render_template('error.html', code=413), 413
 
     return app
 

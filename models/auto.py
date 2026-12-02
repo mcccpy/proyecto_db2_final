@@ -8,7 +8,7 @@ en el mismo documento (unidades → lotes y ventas, descuentos → ofertas).
 from datetime import datetime, timezone
 
 CATEGORIAS = ["Sedán", "SUV", "Camioneta", "Hatchback", "Deportivo"]
-IMAGEN_POR_DEFECTO = "/static/img/default-car.jpg"
+IMAGEN_POR_DEFECTO = "/static/img/default-car.svg"
 EQUIPAMIENTOS = ["Base", "Intermedio", "Full"]
 
 

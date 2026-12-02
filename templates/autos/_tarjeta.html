@@ -1,0 +1,38 @@
+{# Tarjeta de un auto (diseño de Fernando). Recibe "auto" ya preparado con preparar_para_vista().
+   Si con_acciones es verdadero, muestra los botones Editar y Eliminar debajo. #}
+<article class="card product-card h-100">
+  <img class="card-img-top product-card-image" src="{{ auto.imagen }}" alt="Imagen de {{ auto.nombre }}"
+       onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/default-car.svg') }}';">
+  <div class="card-body d-flex flex-column">
+    <div class="d-flex align-items-start justify-content-between gap-2">
+      <div>
+        <p class="eyebrow mb-1">{{ auto.categoria }}</p>
+        <h3 class="card-title">{{ auto.nombre }}</h3>
+      </div>
+      {% if auto.oferta %}<span class="discount-badge">-{{ auto.descuento_pct }}%</span>{% endif %}
+    </div>
+    <p class="stock-line">
+      {% if auto.stock > 0 %}Stock: {{ auto.stock }}{% else %}<span class="text-danger">Sin stock</span>{% endif %}
+      {% if auto.colores %}· {{ auto.colores | join(', ') }}{% endif %}
+    </p>
+    {% set descripcion = auto.descripcion or '' %}
+    <p class="card-text product-summary">{{ descripcion[:90] }}{% if descripcion | length > 90 %}…{% endif %}</p>
+    <div class="mt-auto">
+      <div class="price-line mb-3">
+        {% if auto.oferta %}
+          <span class="old-price">$ {{ '{:,.2f}'.format(auto.precio_base) }}</span>
+          <strong class="product-price">$ {{ '{:,.2f}'.format(auto.precio_final) }}</strong>
+        {% else %}
+          <strong class="product-price">$ {{ '{:,.2f}'.format(auto.precio_base) }}</strong>
+        {% endif %}
+      </div>
+      <a class="btn btn-asfalto" href="{{ url_for('autos.detalle', id=auto._id) }}">Ver detalles</a>
+    </div>
+  </div>
+</article>
+{% if con_acciones %}
+<div class="card-actions">
+  <a class="btn btn-outline-dark btn-sm flex-fill" href="{{ url_for('autos.editar', id=auto._id) }}">Editar</a>
+  <a class="btn btn-outline-danger btn-sm flex-fill" href="{{ url_for('autos.eliminar', id=auto._id) }}">Eliminar</a>
+</div>
+{% endif %}

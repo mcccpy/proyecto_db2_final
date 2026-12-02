@@ -48,7 +48,7 @@
     <div class="card h-100 shadow-sm">
       {% if auto.oferta %}<span class="badge bg-danger position-absolute m-2 fs-6">OFERTA</span>{% endif %}
       <img src="{{ auto.imagen }}" class="card-img-top auto-img" alt="{{ auto.nombre }}"
-           onerror="this.src='{{ url_for('static', filename='img/default-car.jpg') }}'">
+           onerror="this.src='{{ url_for('static', filename='img/default-car.svg') }}'">
       <div class="card-body">
         <span class="badge bg-secondary mb-2">{{ auto.categoria }}</span>
         <h5 class="card-title">{{ auto.nombre }}</h5>
