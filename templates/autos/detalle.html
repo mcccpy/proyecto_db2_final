@@ -1,96 +1,105 @@
 {% extends 'base.html' %}
-{% block title %}{{ auto.nombre }}{% endblock %}
+{% block title %}{{ auto.nombre }} | AutoCentro{% endblock %}
 {% block content %}
 {% set ficha = auto.especificaciones_generales or {} %}
-<a href="{{ url_for('autos.lista') }}" class="btn btn-link px-0 mb-3">&larr; Volver al catálogo</a>
+<a href="{{ url_for('autos.lista') }}" class="text-link d-inline-block mb-3">&larr; Volver al catálogo</a>
 
-<div class="row g-4">
-  <div class="col-lg-6">
-    <img src="{{ auto.imagen }}" class="img-fluid rounded shadow-sm w-100 auto-img-detalle" alt="{{ auto.nombre }}"
-         onerror="this.src='{{ url_for('static', filename='img/default-car.svg') }}'">
+<div class="detail-layout">
+  <div>
+    <img class="detail-image" src="{{ auto.imagen }}" alt="Imagen de {{ auto.nombre }}"
+         onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/default-car.svg') }}';">
   </div>
 
-  <div class="col-lg-6">
-    <span class="badge bg-secondary">{{ auto.categoria }}</span>
-    <h1 class="h2 mt-2">{{ auto.nombre }}</h1>
+  <section class="detail-copy">
+    <p class="eyebrow">{{ auto.categoria }}</p>
+    <h1>{{ auto.nombre }}</h1>
+    {% if auto.descripcion %}<p class="detail-description">{{ auto.descripcion }}</p>{% endif %}
+
     {% if auto.oferta %}
       {# R10: precio con descuento y datos de la oferta vigente #}
-      <div class="alert alert-danger py-2">
-        <strong>¡Oferta {{ auto.oferta.codigo }}!</strong> {{ auto.oferta.descripcion }}
-        <small class="d-block">Válida hasta el {{ auto.oferta.fecha_fin.strftime('%d/%m/%Y') }}</small>
+      <p class="mb-1"><span class="discount-badge">-{{ auto.descuento_pct }}%</span>
+        <strong class="ms-1">Oferta {{ auto.oferta.codigo }}:</strong> {{ auto.oferta.descripcion }}</p>
+      <p class="small text-muted mb-0">Válida hasta el {{ auto.oferta.fecha_fin.strftime('%d/%m/%Y') }} ·
+        ahorras $ {{ '{:,.2f}'.format(auto.monto_descuento) }}</p>
+      <div class="price-line detail-price">
+        <span class="old-price">$ {{ '{:,.2f}'.format(auto.precio_base) }}</span>
+        <strong class="product-price">$ {{ '{:,.2f}'.format(auto.precio_final) }}</strong>
       </div>
-      <p class="mb-0"><span class="text-muted text-decoration-line-through fs-5">$ {{ '{:,.2f}'.format(auto.precio_base) }}</span>
-        <span class="badge bg-danger">-{{ auto.descuento_pct }}% (ahorras $ {{ '{:,.2f}'.format(auto.monto_descuento) }})</span></p>
-      <p class="fs-3 fw-bold text-danger">$ {{ '{:,.2f}'.format(auto.precio_final) }}</p>
     {% else %}
-      <p class="fs-3 fw-bold text-primary">$ {{ '{:,.2f}'.format(auto.precio_base) }}</p>
+      <div class="price-line detail-price"><strong class="product-price">$ {{ '{:,.2f}'.format(auto.precio_base) }}</strong></div>
     {% endif %}
-    {% if auto.descripcion %}<p>{{ auto.descripcion }}</p>{% endif %}
 
-    <h5 class="mt-4">Stock</h5>
-    <div class="row text-center g-2 mb-3">
-      <div class="col"><div class="border rounded p-2"><div class="fs-4 fw-bold">{{ auto.stock }}</div>Disponibles</div></div>
-      <div class="col"><div class="border rounded p-2"><div class="fs-4 fw-bold">{{ auto.con_placa }}</div>Con placa</div></div>
-      <div class="col"><div class="border rounded p-2"><div class="fs-4 fw-bold">{{ auto.sin_placa }}</div>Sin placa</div></div>
+    {# R2: stock disponible, con placa y sin placa #}
+    <div class="row text-center g-2 my-3">
+      <div class="col"><div class="stat-box"><div class="stat-num">{{ auto.stock }}</div>Disponibles</div></div>
+      <div class="col"><div class="stat-box"><div class="stat-num">{{ auto.con_placa }}</div>Con placa</div></div>
+      <div class="col"><div class="stat-box"><div class="stat-num">{{ auto.sin_placa }}</div>Sin placa</div></div>
     </div>
-    {% if auto.colores %}<p><strong>Colores disponibles:</strong> {{ auto.colores | join(', ') }}</p>{% endif %}
+    {% if auto.colores %}<p class="stock-line">Colores disponibles: {{ auto.colores | join(', ') }}</p>{% endif %}
 
-    <div class="d-flex gap-2 mt-4">
-      <a href="{{ url_for('autos.editar', id=auto._id) }}" class="btn btn-warning btn-lg">Editar</a>
-      <a href="{{ url_for('autos.eliminar', id=auto._id) }}" class="btn btn-danger btn-lg">Eliminar</a>
-      <a href="{{ url_for('autos.lote', id=auto._id) }}" class="btn btn-success btn-lg">+ Ingreso de lote</a>
-      <a href="/ofertas/new?modelo_id={{ auto._id }}" class="btn btn-outline-danger btn-lg">+ Oferta</a>
+    <div class="d-flex flex-wrap gap-2 mt-4">
+      <a href="{{ url_for('autos.editar', id=auto._id) }}" class="btn btn-linea">Editar auto</a>
+      <a href="{{ url_for('autos.eliminar', id=auto._id) }}" class="btn btn-outline-danger">Eliminar</a>
+      <a href="{{ url_for('autos.lote', id=auto._id) }}" class="btn btn-asfalto">+ Ingreso de lote</a>
+      <a href="/ofertas/new?modelo_id={{ auto._id }}" class="btn btn-outline-dark">+ Oferta</a>
     </div>
-  </div>
+  </section>
 </div>
 
-<h5 class="mt-5">Ficha técnica</h5>
-<table class="table table-striped table-bordered">
-  <tbody>
-    <tr><th class="w-25">Motor</th><td>{{ ficha.motor or '—' }}</td></tr>
-    <tr><th>Transmisión</th><td>{{ ficha.transmision or '—' }}</td></tr>
-    <tr><th>Combustible</th><td>{{ ficha.combustible or '—' }}</td></tr>
-    <tr><th>Cilindrada</th><td>{{ ficha.cilindrada ~ ' cc' if ficha.cilindrada else '—' }}</td></tr>
-    <tr><th>Potencia</th><td>{{ ficha.potencia ~ ' HP' if ficha.potencia else '—' }}</td></tr>
-    <tr><th>Puertas</th><td>{{ ficha.puertas or '—' }}</td></tr>
-    <tr><th>Pasajeros</th><td>{{ ficha.capacidad_pasajeros or '—' }}</td></tr>
-  </tbody>
-</table>
+<section class="content-section">
+  <h2>Ficha técnica</h2>
+  <div class="table-panel">
+    <table class="table table-striped mb-0">
+      <tbody>
+        <tr><th class="w-25">Motor</th><td>{{ ficha.motor or '—' }}</td></tr>
+        <tr><th>Transmisión</th><td>{{ ficha.transmision or '—' }}</td></tr>
+        <tr><th>Combustible</th><td>{{ ficha.combustible or '—' }}</td></tr>
+        <tr><th>Cilindrada</th><td>{{ ficha.cilindrada ~ ' cc' if ficha.cilindrada else '—' }}</td></tr>
+        <tr><th>Potencia</th><td>{{ ficha.potencia ~ ' HP' if ficha.potencia else '—' }}</td></tr>
+        <tr><th>Puertas</th><td>{{ ficha.puertas or '—' }}</td></tr>
+        <tr><th>Pasajeros</th><td>{{ ficha.capacidad_pasajeros or '—' }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
 
 {# R3: tabla de unidades físicas con su equipamiento, placa y estado #}
-<h5 class="mt-5">Unidades ({{ auto.unidades | length }})</h5>
-{% if auto.unidades %}
-<div class="table-responsive">
-<table class="table table-hover align-middle">
-  <thead class="table-dark">
-    <tr><th>VIN</th><th>Color</th><th>Equipamiento</th><th>Placa</th><th>Km</th><th>Ubicación</th><th>Ingreso</th><th>Estado</th><th></th></tr>
-  </thead>
-  <tbody>
-    {% for u in auto.unidades %}
-    <tr>
-      <td><code>{{ u.vin }}</code></td>
-      <td>{{ u.color }}</td>
-      <td>{{ u.equipamiento or '—' }}</td>
-      <td>{% if u.placa %}{{ u.placa }}{% else %}<span class="text-muted">Sin placa</span>{% endif %}</td>
-      <td>{{ u.kilometraje or 0 }}</td>
-      <td>{{ u.ubicacion_lote or '—' }}</td>
-      <td>{{ u.fecha_ingreso.strftime('%d/%m/%Y') if u.fecha_ingreso else '—' }}</td>
-      <td>
+<section class="content-section">
+  <h2>Unidades ({{ auto.unidades | length }})</h2>
+  {% if auto.unidades %}
+  <div class="table-panel table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-dark">
+        <tr><th>VIN</th><th>Color</th><th>Equipamiento</th><th>Placa</th><th>Km</th><th>Ubicación</th><th>Ingreso</th><th>Estado</th><th></th></tr>
+      </thead>
+      <tbody>
         {% set colores_estado = {'disponible': 'success', 'vendido': 'secondary', 'reservado': 'warning', 'mantenimiento': 'info'} %}
-        <span class="badge bg-{{ colores_estado.get(u.estado, 'light') }}">{{ u.estado }}</span>
-      </td>
-      <td>
-        {% if u.estado == 'disponible' %}
-          <a href="/ventas/new?unidad={{ auto._id }}|{{ u.unidad_id }}" class="btn btn-sm btn-primary">Vender</a>
-        {% endif %}
-      </td>
-    </tr>
-    {% endfor %}
-  </tbody>
-</table>
-</div>
-{% else %}
-  <div class="alert alert-info">Este modelo todavía no tiene unidades.
-    <a href="{{ url_for('autos.lote', id=auto._id) }}">Registra un lote</a>.</div>
-{% endif %}
+        {% for u in auto.unidades %}
+        <tr>
+          <td><code>{{ u.vin }}</code></td>
+          <td>{{ u.color }}</td>
+          <td>{{ u.equipamiento or '—' }}</td>
+          <td>{% if u.placa %}{{ u.placa }}{% else %}<span class="text-muted">Sin placa</span>{% endif %}</td>
+          <td>{{ u.kilometraje or 0 }}</td>
+          <td>{{ u.ubicacion_lote or '—' }}</td>
+          <td>{{ u.fecha_ingreso.strftime('%d/%m/%Y') if u.fecha_ingreso else '—' }}</td>
+          <td><span class="badge text-bg-{{ colores_estado.get(u.estado, 'light') }}">{{ u.estado }}</span></td>
+          <td>
+            {% if u.estado == 'disponible' %}
+              <a href="/ventas/new?unidad={{ auto._id }}|{{ u.unidad_id }}" class="btn btn-sm btn-linea">Vender</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty-state">
+      <h3>Este modelo todavía no tiene unidades</h3>
+      <p>Registra un lote para tener stock disponible.</p>
+      <a class="btn btn-linea" href="{{ url_for('autos.lote', id=auto._id) }}">+ Ingreso de lote</a>
+    </div>
+  {% endif %}
+</section>
 {% endblock %}

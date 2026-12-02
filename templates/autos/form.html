@@ -1,12 +1,15 @@
 {# Formulario compartido para crear (editar=False) y editar (editar=True) un auto #}
 {% extends 'base.html' %}
-{% block title %}{{ 'Editar auto' if editar else 'Nuevo auto' }}{% endblock %}
+{% block title %}{{ 'Editar auto' if editar else 'Nuevo auto' }} | AutoCentro{% endblock %}
 {% block content %}
-<h1 class="h2 mb-4">{{ 'Editar auto' if editar else 'Registrar nuevo auto' }}</h1>
+<div class="page-heading">
+  <p class="eyebrow">Gestión de inventario</p>
+  <h1>{{ 'Editar auto' if editar else 'Registrar nuevo auto' }}</h1>
+</div>
 
-<form method="post" enctype="multipart/form-data" class="card shadow-sm">
-  <div class="card-body">
-    <h5 class="mb-3">Datos generales</h5>
+<form method="post" enctype="multipart/form-data" class="form-panel">
+  <div>
+    <h3 class="h4 mb-3">Datos generales</h3>
     <div class="row g-3">
       <div class="col-md-4">
         <label class="form-label">Marca *</label>
@@ -39,7 +42,7 @@
       </div>
     </div>
 
-    <h5 class="mt-4 mb-3">Ficha técnica</h5>
+    <h3 class="h4 mt-4 mb-3">Ficha técnica</h3>
     <div class="row g-3">
       <div class="col-md-4">
         <label class="form-label">Motor</label>
@@ -71,7 +74,7 @@
       </div>
     </div>
 
-    <h5 class="mt-4 mb-3">Imagen</h5>
+    <h3 class="h4 mt-4 mb-3">Imagen</h3>
     <div class="row g-3">
       <div class="col-md-6">
         <label class="form-label">URL de la imagen</label>
@@ -85,12 +88,12 @@
     </div>
   </div>
 
-  <div class="card-footer d-flex gap-2">
-    <button type="submit" class="btn btn-success btn-lg">{{ 'Guardar cambios' if editar else 'Registrar auto' }}</button>
+  <div class="d-flex flex-wrap gap-2 mt-4">
+    <button type="submit" class="btn btn-linea btn-lg">{{ 'Guardar cambios' if editar else 'Registrar auto' }}</button>
     {% if editar %}
-      <a href="{{ url_for('autos.detalle', id=auto._id) }}" class="btn btn-secondary btn-lg">Cancelar</a>
+      <a href="{{ url_for('autos.detalle', id=auto._id) }}" class="btn btn-asfalto btn-lg">Cancelar</a>
     {% else %}
-      <a href="{{ url_for('autos.lista') }}" class="btn btn-secondary btn-lg">Cancelar</a>
+      <a href="{{ url_for('autos.lista') }}" class="btn btn-asfalto btn-lg">Cancelar</a>
     {% endif %}
   </div>
 </form>

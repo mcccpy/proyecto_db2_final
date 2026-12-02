@@ -1,12 +1,13 @@
 {% extends 'base.html' %}
-{% block title %}Ingreso de lote - {{ auto.nombre }}{% endblock %}
+{% block title %}Ingreso de lote - {{ auto.nombre }} | AutoCentro{% endblock %}
 {% block content %}
-<a href="{{ url_for('autos.detalle', id=auto._id) }}" class="btn btn-link px-0 mb-3">&larr; Volver al detalle</a>
-<h1 class="h2">Ingreso de lote</h1>
+<a href="{{ url_for('autos.detalle', id=auto._id) }}" class="text-link d-inline-block mb-3">&larr; Volver al detalle</a>
+<p class="eyebrow">Gestión de inventario</p>
+<h1>Ingreso de lote</h1>
 <p class="lead">{{ auto.nombre }} · stock actual: {{ auto.stock }} unidad(es)</p>
 
-<form method="post" class="card shadow-sm">
-  <div class="card-body">
+<form method="post" class="form-panel">
+  <div>
     <p class="text-muted">Registra varias unidades iguales de este modelo. El VIN y el número de motor de cada
       unidad se generan automáticamente. Las unidades nuevas ingresan sin placa.</p>
     <div class="row g-3">
@@ -37,9 +38,9 @@
       </div>
     </div>
   </div>
-  <div class="card-footer d-flex gap-2">
-    <button type="submit" class="btn btn-success btn-lg">Registrar lote</button>
-    <a href="{{ url_for('autos.detalle', id=auto._id) }}" class="btn btn-secondary btn-lg">Cancelar</a>
+  <div class="d-flex flex-wrap gap-2 mt-4">
+    <button type="submit" class="btn btn-linea btn-lg">Registrar lote</button>
+    <a href="{{ url_for('autos.detalle', id=auto._id) }}" class="btn btn-asfalto btn-lg">Cancelar</a>
   </div>
 </form>
 {% endblock %}

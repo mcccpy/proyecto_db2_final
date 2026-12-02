@@ -1,85 +1,64 @@
 {% extends 'base.html' %}
-{% block title %}Catálogo de autos{% endblock %}
+{% block title %}Catálogo | AutoCentro{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-  <h1 class="h2 mb-0">Catálogo de autos</h1>
-  <a href="{{ url_for('autos.nuevo') }}" class="btn btn-success btn-lg">+ Nuevo auto</a>
+<div class="page-heading d-flex flex-wrap justify-content-between align-items-end gap-3">
+  <div>
+    <p class="eyebrow">Inventario AutoCentro</p>
+    <h1>Catálogo de autos</h1>
+    <p>Encuentra un auto combinando los filtros que necesites.</p>
+  </div>
+  <a href="{{ url_for('autos.nuevo') }}" class="btn btn-linea btn-lg">+ Nuevo auto</a>
 </div>
 
 {# Filtros combinables: se envían por GET y el formulario conserva lo elegido #}
-<form method="get" action="{{ url_for('autos.lista') }}" class="card card-body shadow-sm mb-4">
-  <div class="row g-2 align-items-end">
-    <div class="col-md-3">
-      <label class="form-label">Buscar (marca o modelo)</label>
-      <input type="text" name="q" class="form-control" placeholder="Ej: toyota" value="{{ filtros.q }}">
-    </div>
-    <div class="col-md-3">
-      <label class="form-label">Categoría</label>
-      <select name="categoria" class="form-select">
-        <option value="">Todas</option>
-        {% for c in categorias %}
-          <option value="{{ c }}" {% if filtros.categoria == c %}selected{% endif %}>{{ c }}</option>
-        {% endfor %}
-      </select>
-    </div>
-    <div class="col-6 col-md-2">
-      <label class="form-label">Precio mín. (USD)</label>
-      <input type="number" name="precio_min" class="form-control" min="0" step="0.01" value="{{ filtros.precio_min }}">
-    </div>
-    <div class="col-6 col-md-2">
-      <label class="form-label">Precio máx. (USD)</label>
-      <input type="number" name="precio_max" class="form-control" min="0" step="0.01" value="{{ filtros.precio_max }}">
-    </div>
-    <div class="col-md-2 d-flex gap-2">
-      <button type="submit" class="btn btn-primary flex-fill">Filtrar</button>
-      <a href="{{ url_for('autos.lista') }}" class="btn btn-outline-secondary flex-fill">Limpiar</a>
-    </div>
+<form method="get" action="{{ url_for('autos.lista') }}" class="filter-panel row g-3 align-items-end mb-4 mx-0">
+  <div class="col-12 col-md-6 col-lg-3">
+    <label class="form-label" for="q">Marca o modelo</label>
+    <input type="text" id="q" name="q" class="form-control" placeholder="Ej: toyota" value="{{ filtros.q }}">
+  </div>
+  <div class="col-12 col-md-6 col-lg-3">
+    <label class="form-label" for="categoria">Categoría</label>
+    <select id="categoria" name="categoria" class="form-select">
+      <option value="">Todas las categorías</option>
+      {% for c in categorias %}
+        <option value="{{ c }}" {% if filtros.categoria == c %}selected{% endif %}>{{ c }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-6 col-lg-2">
+    <label class="form-label" for="precio_min">Precio mínimo</label>
+    <input type="number" id="precio_min" name="precio_min" class="form-control" min="0" step="0.01" value="{{ filtros.precio_min }}">
+  </div>
+  <div class="col-6 col-lg-2">
+    <label class="form-label" for="precio_max">Precio máximo</label>
+    <input type="number" id="precio_max" name="precio_max" class="form-control" min="0" step="0.01" value="{{ filtros.precio_max }}">
+  </div>
+  <div class="col-12 col-lg-2 d-flex gap-2">
+    <button type="submit" class="btn btn-linea flex-fill">Filtrar</button>
+    <a href="{{ url_for('autos.lista') }}" class="btn btn-asfalto flex-fill">Limpiar</a>
   </div>
 </form>
 
-{% if hay_filtros %}
-  <p class="text-muted">{{ autos | length }} resultado(s) con los filtros elegidos.</p>
-{% endif %}
-
 {% if autos %}
-<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
-  {% for auto in autos %}
-  <div class="col">
-    <div class="card h-100 shadow-sm">
-      {% if auto.oferta %}<span class="badge bg-danger position-absolute m-2 fs-6">OFERTA</span>{% endif %}
-      <img src="{{ auto.imagen }}" class="card-img-top auto-img" alt="{{ auto.nombre }}"
-           onerror="this.src='{{ url_for('static', filename='img/default-car.svg') }}'">
-      <div class="card-body">
-        <span class="badge bg-secondary mb-2">{{ auto.categoria }}</span>
-        <h5 class="card-title">{{ auto.nombre }}</h5>
-        {% if auto.oferta %}
-          {# R10: precio con descuento #}
-          <div><span class="text-muted text-decoration-line-through">$ {{ '{:,.2f}'.format(auto.precio_base) }}</span>
-            <span class="badge bg-danger">-{{ auto.descuento_pct }}%</span></div>
-          <p class="fs-4 fw-bold text-danger mb-1">$ {{ '{:,.2f}'.format(auto.precio_final) }}</p>
-        {% else %}
-          <p class="fs-4 fw-bold text-primary mb-1">$ {{ '{:,.2f}'.format(auto.precio_base) }}</p>
-        {% endif %}
-        {% if auto.stock > 0 %}
-          <span class="badge bg-success">Stock: {{ auto.stock }}</span>
-        {% else %}
-          <span class="badge bg-danger">Sin stock</span>
-        {% endif %}
+  <p class="results-count">{{ autos | length }} auto(s){% if hay_filtros %} con los filtros elegidos{% endif %}</p>
+  <div class="row g-4">
+    {% for auto in autos %}
+      <div class="col-12 col-md-6 col-lg-4">
+        {% with con_acciones = true %}{% include 'autos/_tarjeta.html' %}{% endwith %}
       </div>
-      <div class="card-footer bg-white d-flex gap-2">
-        <a href="{{ url_for('autos.detalle', id=auto._id) }}" class="btn btn-primary flex-fill">Ver</a>
-        <a href="{{ url_for('autos.editar', id=auto._id) }}" class="btn btn-warning flex-fill">Editar</a>
-        <a href="{{ url_for('autos.eliminar', id=auto._id) }}" class="btn btn-danger flex-fill">Eliminar</a>
-      </div>
-    </div>
+    {% endfor %}
   </div>
-  {% endfor %}
-</div>
 {% elif hay_filtros %}
-  <div class="alert alert-warning">Ningún auto coincide con los filtros.
-    <a href="{{ url_for('autos.lista') }}">Ver todos</a>.</div>
+  <div class="empty-state">
+    <h2>Ningún auto coincide con los filtros</h2>
+    <p>Prueba con otros datos o vuelve a mostrar todo el inventario.</p>
+    <a class="btn btn-linea" href="{{ url_for('autos.lista') }}">Quitar filtros</a>
+  </div>
 {% else %}
-  <div class="alert alert-info">Todavía no hay autos registrados.
-    <a href="{{ url_for('autos.nuevo') }}">Registra el primero</a>.</div>
+  <div class="empty-state">
+    <h2>Todavía no hay autos registrados</h2>
+    <p>Agrega el primero para que aparezca en el catálogo.</p>
+    <a class="btn btn-linea" href="{{ url_for('autos.nuevo') }}">Registrar un auto</a>
+  </div>
 {% endif %}
 {% endblock %}

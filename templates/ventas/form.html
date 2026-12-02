@@ -1,7 +1,10 @@
 {% extends 'base.html' %}
-{% block title %}Nueva venta{% endblock %}
+{% block title %}Nueva venta | AutoCentro{% endblock %}
 {% block content %}
-<h1 class="h2 mb-4">Registrar venta</h1>
+<div class="page-heading">
+  <p class="eyebrow">Ventas</p>
+  <h1>Registrar venta</h1>
+</div>
 
 {% if not unidades %}
   <div class="alert alert-warning">No hay unidades disponibles para vender. <a href="/autos">Registra un lote</a> en el detalle de un auto.</div>
@@ -10,9 +13,9 @@
   <div class="alert alert-warning">No hay vendedores registrados. <a href="{{ url_for('clientes.nuevo', rol='vendedor') }}">Registra uno</a>.</div>
 {% endif %}
 
-<form method="post" class="card shadow-sm">
-  <div class="card-body">
-    <h5 class="mb-3">1. Unidad que se vende</h5>
+<form method="post" class="form-panel">
+  <div>
+    <h3 class="h4 mb-3">1. Unidad que se vende</h3>
     <select name="unidad" class="form-select mb-4" required>
       <option value="">-- Elige una unidad disponible --</option>
       {% for u in unidades %}
@@ -20,7 +23,7 @@
       {% endfor %}
     </select>
 
-    <h5 class="mb-3">2. Cliente</h5>
+    <h3 class="h4 mb-3">2. Cliente</h3>
     <select name="cliente_id" id="cliente_id" class="form-select mb-3" required>
       <option value="">-- Elige un cliente --</option>
       <option value="nuevo" {% if form.cliente_id == 'nuevo' or not clientes %}selected{% endif %}>+ Registrar cliente nuevo</option>
@@ -43,7 +46,7 @@
         <input type="text" name="cliente_direccion" class="form-control" value="{{ form.cliente_direccion or '' }}"></div>
     </div>
 
-    <h5 class="mb-3">3. Vendedor y forma de pago</h5>
+    <h3 class="h4 mb-3">3. Vendedor y forma de pago</h3>
     <div class="row g-3">
       <div class="col-md-5">
         <label class="form-label">Vendedor *</label>
@@ -69,9 +72,9 @@
       </div>
     </div>
   </div>
-  <div class="card-footer d-flex gap-2">
-    <button type="submit" class="btn btn-success btn-lg">Registrar venta</button>
-    <a href="{{ url_for('ventas.lista') }}" class="btn btn-secondary btn-lg">Cancelar</a>
+  <div class="d-flex flex-wrap gap-2 mt-4">
+    <button type="submit" class="btn btn-linea btn-lg">Registrar venta</button>
+    <a href="{{ url_for('ventas.lista') }}" class="btn btn-asfalto btn-lg">Cancelar</a>
   </div>
 </form>
 

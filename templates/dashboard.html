@@ -1,7 +1,10 @@
 {% extends 'base.html' %}
-{% block title %}Dashboard{% endblock %}
+{% block title %}Dashboard | AutoCentro{% endblock %}
 {% block content %}
-<h1 class="h2 mb-4">Dashboard</h1>
+<div class="page-heading">
+  <p class="eyebrow">Datos para decisiones</p>
+  <h1>Dashboard</h1>
+</div>
 
 {# Macro: barra horizontal proporcional (una sola serie, valor escrito al lado) #}
 {% macro barra(etiqueta, valor, maximo, texto) %}
@@ -16,38 +19,38 @@
 
 {# Indicadores generales #}
 <div class="row row-cols-2 row-cols-lg-5 g-3 mb-4">
-  <div class="col"><div class="card card-body shadow-sm h-100"><div class="text-muted small">Ventas</div><div class="fs-3 fw-bold">{{ resumen.ventas }}</div></div></div>
-  <div class="col"><div class="card card-body shadow-sm h-100"><div class="text-muted small">Total vendido</div><div class="fs-3 fw-bold">$ {{ '{:,.0f}'.format(resumen.total_usd) }}</div></div></div>
-  <div class="col"><div class="card card-body shadow-sm h-100"><div class="text-muted small">Unidades en stock</div><div class="fs-3 fw-bold">{{ resumen.disponibles }}</div></div></div>
-  <div class="col"><div class="card card-body shadow-sm h-100"><div class="text-muted small">Saldo por cobrar (plazos)</div><div class="fs-3 fw-bold">$ {{ '{:,.0f}'.format(resumen.saldo_plazos) }}</div></div></div>
-  <div class="col"><div class="card card-body shadow-sm h-100"><div class="text-muted small">Reclamos abiertos</div><div class="fs-3 fw-bold">{{ resumen.reclamos_abiertos }}</div></div></div>
+  <div class="col"><div class="stat-box h-100"><div class="small">Ventas</div><div class="stat-num">{{ resumen.ventas }}</div></div></div>
+  <div class="col"><div class="stat-box h-100"><div class="small">Total vendido</div><div class="stat-num">$ {{ '{:,.0f}'.format(resumen.total_usd) }}</div></div></div>
+  <div class="col"><div class="stat-box h-100"><div class="small">Unidades en stock</div><div class="stat-num">{{ resumen.disponibles }}</div></div></div>
+  <div class="col"><div class="stat-box h-100"><div class="small">Saldo por cobrar (plazos)</div><div class="stat-num">$ {{ '{:,.0f}'.format(resumen.saldo_plazos) }}</div></div></div>
+  <div class="col"><div class="stat-box h-100"><div class="small">Reclamos abiertos</div><div class="stat-num">{{ resumen.reclamos_abiertos }}</div></div></div>
 </div>
 
 <div class="row g-4">
   <div class="col-lg-6">
-    <div class="card shadow-sm h-100"><div class="card-body">
-      <h2 class="h5">Autos más vendidos (top 5)</h2>
+    <div class="card product-card h-100"><div class="card-body">
+      <h2 class="h3">Autos más vendidos (top 5)</h2>
       <p class="text-muted small">Unidades vendidas por modelo</p>
       {% for a in top_autos %}{{ barra(a.auto_nombre, a.total_vendidos, maximos.top_autos, a.total_vendidos ~ ' u.') }}{% else %}<p class="text-muted">Sin ventas.</p>{% endfor %}
     </div></div>
   </div>
   <div class="col-lg-6">
-    <div class="card shadow-sm h-100"><div class="card-body">
-      <h2 class="h5">Ventas por vendedor</h2>
+    <div class="card product-card h-100"><div class="card-body">
+      <h2 class="h3">Ventas por vendedor</h2>
       <p class="text-muted small">Total vendido en USD (cantidad de ventas entre paréntesis)</p>
       {% for v in por_vendedor %}{{ barra(v.vendedor, v.total_usd, maximos.por_vendedor, '$ ' ~ '{:,.0f}'.format(v.total_usd) ~ ' (' ~ v.cantidad ~ ')') }}{% else %}<p class="text-muted">Sin ventas.</p>{% endfor %}
     </div></div>
   </div>
   <div class="col-lg-6">
-    <div class="card shadow-sm h-100"><div class="card-body">
-      <h2 class="h5">Ventas por mes</h2>
+    <div class="card product-card h-100"><div class="card-body">
+      <h2 class="h3">Ventas por mes</h2>
       <p class="text-muted small">Total vendido en USD (cantidad de ventas entre paréntesis)</p>
       {% for m in por_mes %}{{ barra(m.mes, m.total_usd, maximos.por_mes, '$ ' ~ '{:,.0f}'.format(m.total_usd) ~ ' (' ~ m.cantidad ~ ')') }}{% else %}<p class="text-muted">Sin ventas.</p>{% endfor %}
     </div></div>
   </div>
   <div class="col-lg-6">
-    <div class="card shadow-sm h-100"><div class="card-body">
-      <h2 class="h5">Consultas y reclamos</h2>
+    <div class="card product-card h-100"><div class="card-body">
+      <h2 class="h3">Consultas y reclamos</h2>
       <table class="table table-sm mb-0">
         <thead><tr><th>Tipo</th><th>Estado</th><th class="text-end">Cantidad</th></tr></thead>
         <tbody>
@@ -59,8 +62,8 @@
     </div></div>
   </div>
   <div class="col-lg-6">
-    <div class="card shadow-sm h-100"><div class="card-body">
-      <h2 class="h5">Stock por modelo</h2>
+    <div class="card product-card h-100"><div class="card-body">
+      <h2 class="h3">Stock por modelo</h2>
       <table class="table table-sm mb-0">
         <thead><tr><th>Modelo</th><th>Categoría</th><th class="text-end">Disponibles</th><th class="text-end">Con placa</th><th class="text-end">Sin placa</th></tr></thead>
         <tbody>
@@ -75,8 +78,8 @@
     </div></div>
   </div>
   <div class="col-lg-6">
-    <div class="card shadow-sm h-100"><div class="card-body">
-      <h2 class="h5">Ventas a plazos pendientes</h2>
+    <div class="card product-card h-100"><div class="card-body">
+      <h2 class="h3">Ventas a plazos pendientes</h2>
       <table class="table table-sm mb-0">
         <thead><tr><th>Cliente</th><th>Auto</th><th class="text-end">Cuotas</th><th class="text-end">Saldo</th><th></th></tr></thead>
         <tbody>
@@ -84,7 +87,7 @@
           <tr><td>{{ p.cliente_nombre }}</td><td>{{ p.auto_nombre }}</td>
             <td class="text-end">{{ p.cuotas_pagadas }}/{{ p.cuotas }}</td>
             <td class="text-end">$ {{ '{:,.2f}'.format(p.saldo_usd) }}</td>
-            <td><a href="/ventas/{{ p._id }}" class="btn btn-sm btn-outline-primary">Ver</a></td></tr>
+            <td><a href="/ventas/{{ p._id }}" class="btn btn-sm btn-outline-dark">Ver</a></td></tr>
           {% else %}<tr><td colspan="5" class="text-muted">No hay cuotas pendientes.</td></tr>{% endfor %}
         </tbody>
       </table>

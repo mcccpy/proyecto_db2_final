@@ -1,10 +1,13 @@
 {# Formulario para crear (auto=None) o editar (auto = modelo de la oferta) #}
 {% extends 'base.html' %}
-{% block title %}{{ 'Editar oferta' if auto else 'Nueva oferta' }}{% endblock %}
+{% block title %}{{ 'Editar oferta' if auto else 'Nueva oferta' }} | AutoCentro{% endblock %}
 {% block content %}
-<h1 class="h2 mb-4">{{ 'Editar oferta' if auto else 'Nueva oferta' }}</h1>
-<form method="post" class="card shadow-sm">
-  <div class="card-body">
+<div class="page-heading">
+  <p class="eyebrow">Ofertas</p>
+  <h1>{{ 'Editar oferta' if auto else 'Nueva oferta' }}</h1>
+</div>
+<form method="post" class="form-panel">
+  <div>
     <div class="row g-3">
       <div class="col-md-8">
         <label class="form-label">Modelo de auto *</label>
@@ -56,9 +59,9 @@
       </div>
     </div>
   </div>
-  <div class="card-footer d-flex gap-2">
-    <button type="submit" class="btn btn-success btn-lg">{{ 'Guardar cambios' if auto else 'Crear oferta' }}</button>
-    <a href="{{ url_for('ofertas.lista') }}" class="btn btn-secondary btn-lg">Cancelar</a>
+  <div class="d-flex flex-wrap gap-2 mt-4">
+    <button type="submit" class="btn btn-linea btn-lg">{{ 'Guardar cambios' if auto else 'Crear oferta' }}</button>
+    <a href="{{ url_for('ofertas.lista') }}" class="btn btn-asfalto btn-lg">Cancelar</a>
   </div>
 </form>
 {% endblock %}

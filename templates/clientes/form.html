@@ -1,9 +1,12 @@
 {% extends 'base.html' %}
-{% block title %}Registrar usuario{% endblock %}
+{% block title %}Registrar usuario | AutoCentro{% endblock %}
 {% block content %}
-<h1 class="h2 mb-4">Registrar {{ 'vendedor' if form.rol == 'vendedor' else 'cliente' }}</h1>
-<form method="post" class="card shadow-sm">
-  <div class="card-body">
+<div class="page-heading">
+  <p class="eyebrow">Clientes y vendedores</p>
+  <h1>Registrar {{ 'vendedor' if form.rol == 'vendedor' else 'cliente' }}</h1>
+</div>
+<form method="post" class="form-panel">
+  <div>
     <div class="row g-3">
       <div class="col-md-4">
         <label class="form-label">Rol *</label>
@@ -45,9 +48,9 @@
       </div>
     </div>
   </div>
-  <div class="card-footer d-flex gap-2">
-    <button type="submit" class="btn btn-success btn-lg">Registrar</button>
-    <a href="{{ url_for('clientes.lista') }}" class="btn btn-secondary btn-lg">Cancelar</a>
+  <div class="d-flex flex-wrap gap-2 mt-4">
+    <button type="submit" class="btn btn-linea btn-lg">Registrar</button>
+    <a href="{{ url_for('clientes.lista') }}" class="btn btn-asfalto btn-lg">Cancelar</a>
   </div>
 </form>
 

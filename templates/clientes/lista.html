@@ -1,11 +1,11 @@
 {% extends 'base.html' %}
-{% block title %}Clientes y vendedores{% endblock %}
+{% block title %}Clientes y vendedores | AutoCentro{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-  <h1 class="h2 mb-0">Clientes</h1>
+<div class="page-heading d-flex flex-wrap justify-content-between align-items-end gap-3">
+  <div><p class="eyebrow">Clientes y vendedores</p><h1>Clientes</h1></div>
   <div class="d-flex gap-2">
-    <a href="{{ url_for('clientes.nuevo') }}" class="btn btn-success btn-lg">+ Nuevo cliente</a>
-    <a href="{{ url_for('clientes.nuevo', rol='vendedor') }}" class="btn btn-outline-success btn-lg">+ Nuevo vendedor</a>
+    <a href="{{ url_for('clientes.nuevo') }}" class="btn btn-linea btn-lg">+ Nuevo cliente</a>
+    <a href="{{ url_for('clientes.nuevo', rol='vendedor') }}" class="btn btn-asfalto btn-lg">+ Nuevo vendedor</a>
   </div>
 </div>
 
@@ -19,17 +19,17 @@
     <tr>
       <td>{{ c.nombre }}</td><td>{{ p.ci_nit or '—' }}</td><td>{{ c.telefono or '—' }}</td><td>{{ c.email or '—' }}</td>
       <td>{{ c.fecha_registro.strftime('%d/%m/%Y') if c.fecha_registro else '—' }}</td>
-      <td><a href="{{ url_for('clientes.detalle', id=c._id) }}" class="btn btn-sm btn-primary">Ver</a></td>
+      <td><a href="{{ url_for('clientes.detalle', id=c._id) }}" class="btn btn-sm btn-asfalto">Ver</a></td>
     </tr>
     {% endfor %}
   </tbody>
 </table>
 </div>
 {% else %}
-  <div class="alert alert-info">Todavía no hay clientes. También se pueden registrar al hacer una venta.</div>
+  <div class="empty-state"><h3>Todavía no hay clientes</h3><p>También se pueden registrar al hacer una venta.</p></div>
 {% endif %}
 
-<h2 class="h4 mt-5 mb-3">Vendedores</h2>
+<h2 class="mt-5 mb-3">Vendedores</h2>
 {% if vendedores %}
 <table class="table table-hover align-middle">
   <thead class="table-secondary"><tr><th>Nombre</th><th>Código</th><th>Sucursal</th><th>Teléfono</th><th></th></tr></thead>
@@ -38,12 +38,12 @@
     {% set p = v.perfil_especifico or {} %}
     <tr>
       <td>{{ v.nombre }}</td><td>{{ p.codigo_empleado or '—' }}</td><td>{{ p.sucursal or '—' }}</td><td>{{ v.telefono or '—' }}</td>
-      <td><a href="{{ url_for('clientes.detalle', id=v._id) }}" class="btn btn-sm btn-primary">Ver</a></td>
+      <td><a href="{{ url_for('clientes.detalle', id=v._id) }}" class="btn btn-sm btn-asfalto">Ver</a></td>
     </tr>
     {% endfor %}
   </tbody>
 </table>
 {% else %}
-  <div class="alert alert-warning">No hay vendedores registrados. Registra al menos uno para poder vender.</div>
+  <div class="empty-state"><h3>No hay vendedores registrados</h3><p>Registra al menos uno para poder vender.</p></div>
 {% endif %}
 {% endblock %}

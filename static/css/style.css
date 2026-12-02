@@ -128,3 +128,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .barra { height: 14px; background-color: var(--asfalto); border-radius: 0 4px 4px 0; }
 .barra-etiqueta { width: 38%; font-size: .9rem; }
 .barra-valor { width: 30%; font-size: .9rem; white-space: nowrap; }
+/* Tablas, paneles y recuadros de números con el estilo de las tarjetas */
+.page-content .table { --bs-table-bg: #fff; border: 1px solid var(--gris); }
+.table-panel { background: #fff; border: 1px solid var(--gris); border-radius: 6px; }
+.table-panel .table { border: 0; }
+.stat-box { padding: .6rem; background: #fff; border: 1px solid var(--gris); border-radius: 6px; color: #52606a; font-weight: 600; }
+.stat-num { color: var(--asfalto); font-family: "Barlow Condensed", sans-serif; font-size: 1.9rem; font-weight: 800; line-height: 1.1; }
