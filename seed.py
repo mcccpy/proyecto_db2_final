@@ -190,7 +190,7 @@ def run_seed():
                 "transmision": "Automática CVT", "combustible": "Híbrido", "puertas": 5, "capacidad_pasajeros": 5
             },
             "imagenes_url": [
-                "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/2021_Toyota_Corolla_Cross_1.8_Hybrid_Premium_Safety_%28Colombia%29_front_view_01.png/960px-2021_Toyota_Corolla_Cross_1.8_Hybrid_Premium_Safety_%28Colombia%29_front_view_01.png"
+                "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?auto=format&fit=crop&w=800&q=80"
             ],
             "descuentos": [{
                 "codigo": "BONO2026", "descripcion": "Bono de lanzamiento de temporada",
@@ -208,7 +208,7 @@ def run_seed():
                 "transmision": "Automática 6 vel.", "combustible": "Diésel", "puertas": 4, "capacidad_pasajeros": 5
             },
             "imagenes_url": [
-                "https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/2021_Toyota_Hilux_Invincible_X_D-4D_4WD_2.8_Front.jpg/960px-2021_Toyota_Hilux_Invincible_X_D-4D_4WD_2.8_Front.jpg"
+                "https://images.unsplash.com/photo-1559416523-140ddc3d238c?auto=format&fit=crop&w=800&q=80"
             ],
             "descuentos": [{
                 "codigo": "AGRO1500", "descripcion": "Bono directo sector productivo",
@@ -226,7 +226,7 @@ def run_seed():
                 "transmision": "Automática 6 vel.", "combustible": "Híbrido", "puertas": 5, "capacidad_pasajeros": 5
             },
             "imagenes_url": [
-                "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/2022_Suzuki_Grand_Vitara_Smart_Hybrid_Alpha_%28India%29_front_view.png/960px-2022_Suzuki_Grand_Vitara_Smart_Hybrid_Alpha_%28India%29_front_view.png"
+                "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=800&q=80"
             ],
             "descuentos": [],
             "num_unidades": 4
@@ -240,7 +240,7 @@ def run_seed():
                 "transmision": "Manual 5 vel.", "combustible": "Gasolina", "puertas": 5, "capacidad_pasajeros": 5
             },
             "imagenes_url": [
-                "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/2024_Suzuki_Swift_1.2_Mild_Hybrid_Ultra_front.jpg/960px-2024_Suzuki_Swift_1.2_Mild_Hybrid_Ultra_front.jpg"
+                "https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=800&q=80"
             ],
             "descuentos": [{
                 "codigo": "PRIMERAUTO", "descripcion": "Descuento especial pago al contado",
@@ -258,7 +258,7 @@ def run_seed():
                 "transmision": "Automática CVT", "combustible": "Gasolina", "puertas": 5, "capacidad_pasajeros": 5
             },
             "imagenes_url": [
-                "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/2021_Nissan_Kicks_SR_in_Electric_Blue_Metallic%2C_Front_Left%2C_09-20-2021.jpg/960px-2021_Nissan_Kicks_SR_in_Electric_Blue_Metallic%2C_Front_Left%2C_09-20-2021.jpg"
+                "https://images.unsplash.com/photo-1609521263047-f8f205293f24?auto=format&fit=crop&w=800&q=80"
             ],
             "descuentos": [],
             "num_unidades": 3
@@ -272,7 +272,7 @@ def run_seed():
                 "transmision": "Manual 6 vel.", "combustible": "Diésel", "puertas": 4, "capacidad_pasajeros": 5
             },
             "imagenes_url": [
-                "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/2022_Nissan_Frontier_PRO-4X_in_Tactical_Green_Metallic%2C_Front_Left%2C_06-11-2022.jpg/960px-2022_Nissan_Frontier_PRO-4X_in_Tactical_Green_Metallic%2C_Front_Left%2C_06-11-2022.jpg"
+                "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80"
             ],
             "descuentos": [],
             "num_unidades": 3
@@ -286,7 +286,7 @@ def run_seed():
                 "transmision": "Automática 6 vel.", "combustible": "Gasolina", "puertas": 5, "capacidad_pasajeros": 5
             },
             "imagenes_url": [
-                "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/2022_Hyundai_Tucson_SEL_in_Amazon_Gray%2C_Front_Left%2C_04-28-2022.jpg/960px-2022_Hyundai_Tucson_SEL_in_Amazon_Gray%2C_Front_Left%2C_04-28-2022.jpg"
+                "https://images.unsplash.com/photo-1633695461487-1d75d3447c37?auto=format&fit=crop&w=800&q=80"
             ],
             "descuentos": [{
                 "codigo": "HYUNDAI4", "descripcion": "4% de descuento por aniversario",
@@ -304,7 +304,7 @@ def run_seed():
                 "transmision": "Automática 6 vel.", "combustible": "Gasolina", "puertas": 5, "capacidad_pasajeros": 5
             },
             "imagenes_url": [
-                "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/2023_Kia_Sportage_X-Line_AWD_in_Jungle_Green%2C_Front_Left%2C_06-18-2022.jpg/960px-2023_Kia_Sportage_X-Line_AWD_in_Jungle_Green%2C_Front_Left%2C_06-18-2022.jpg"
+                "https://images.unsplash.com/photo-1619767886558-efdc259cde1a?auto=format&fit=crop&w=800&q=80"
             ],
             "descuentos": [],
             "num_unidades": 4
@@ -318,7 +318,7 @@ def run_seed():
                 "transmision": "Automática 6 vel.", "combustible": "Gasolina", "puertas": 5, "capacidad_pasajeros": 5
             },
             "imagenes_url": [
-                "https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Chevrolet_Tracker_Premier_1.2_Turbo_2021_%28front%29.jpg/960px-Chevrolet_Tracker_Premier_1.2_Turbo_2021_%28front%29.jpg"
+                "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=800&q=80"
             ],
             "descuentos": [{
                 "codigo": "TURBO800", "descripcion": "Bono directo de fábrica",
@@ -336,7 +336,7 @@ def run_seed():
                 "transmision": "Automática 6 vel.", "combustible": "Diésel", "puertas": 4, "capacidad_pasajeros": 5
             },
             "imagenes_url": [
-                "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/2019_Mitsubishi_L200_Barbarian_X_DI-D_4WD_2.3_Front.jpg/960px-2019_Mitsubishi_L200_Barbarian_X_DI-D_4WD_2.3_Front.jpg"
+                "https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=800&q=80"
             ],
             "descuentos": [],
             "num_unidades": 3
