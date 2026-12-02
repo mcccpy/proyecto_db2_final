@@ -29,8 +29,7 @@
     <div class="row g-4">
       {% for o in ofertas %}
         <div class="col-12 col-md-6 col-lg-4">
-          <p class="eyebrow mb-2">{{ o.titulo }}</p>
-          {% with auto = o.auto, con_acciones = false %}{% include "autos/_tarjeta.html" %}{% endwith %}
+          {% with auto = o.auto, con_acciones = false, etiqueta = o.titulo %}{% include "autos/_tarjeta.html" %}{% endwith %}
         </div>
       {% endfor %}
     </div>
