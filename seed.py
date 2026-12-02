@@ -8,7 +8,7 @@ import certifi
 # Puedes definir MONGO_URI en tus variables de entorno o pegarla directamente aquí
 MONGO_URI = os.getenv(
     "MONGO_URI",
-    "mongodb+srv://<usuario>:<password>@<cluster>.mongodb.net/?retryWrites=true&w=majority"
+    "mongodb+srv://proyecto_accesos:4.HBuGwGtR44-sF@cluster0.vbiymxj.mongodb.net/proyecto_concecionaria"
 )
 
 def run_seed():
@@ -189,6 +189,9 @@ def run_seed():
                 "motor": "2.0L 4 cilindros", "cilindrada": "1987 cc", "potencia": "169 HP",
                 "transmision": "Automática CVT", "combustible": "Híbrido", "puertas": 5, "capacidad_pasajeros": 5
             },
+            "imagenes_url": [
+                "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/2021_Toyota_Corolla_Cross_1.8_Hybrid_Premium_Safety_%28Colombia%29_front_view_01.png/960px-2021_Toyota_Corolla_Cross_1.8_Hybrid_Premium_Safety_%28Colombia%29_front_view_01.png"
+            ],
             "descuentos": [{
                 "codigo": "BONO2026", "descripcion": "Bono de lanzamiento de temporada",
                 "tipo": "porcentaje", "valor": 5,
@@ -204,6 +207,9 @@ def run_seed():
                 "motor": "2.8L Turbo Diésel", "cilindrada": "2755 cc", "potencia": "201 HP",
                 "transmision": "Automática 6 vel.", "combustible": "Diésel", "puertas": 4, "capacidad_pasajeros": 5
             },
+            "imagenes_url": [
+                "https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/2021_Toyota_Hilux_Invincible_X_D-4D_4WD_2.8_Front.jpg/960px-2021_Toyota_Hilux_Invincible_X_D-4D_4WD_2.8_Front.jpg"
+            ],
             "descuentos": [{
                 "codigo": "AGRO1500", "descripcion": "Bono directo sector productivo",
                 "tipo": "monto_fijo", "valor": 1500,
@@ -219,6 +225,9 @@ def run_seed():
                 "motor": "1.5L DualJet SHVS", "cilindrada": "1462 cc", "potencia": "102 HP",
                 "transmision": "Automática 6 vel.", "combustible": "Híbrido", "puertas": 5, "capacidad_pasajeros": 5
             },
+            "imagenes_url": [
+                "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/2022_Suzuki_Grand_Vitara_Smart_Hybrid_Alpha_%28India%29_front_view.png/960px-2022_Suzuki_Grand_Vitara_Smart_Hybrid_Alpha_%28India%29_front_view.png"
+            ],
             "descuentos": [],
             "num_unidades": 4
         },
@@ -230,6 +239,9 @@ def run_seed():
                 "motor": "1.2L 3 cilindros", "cilindrada": "1197 cc", "potencia": "82 HP",
                 "transmision": "Manual 5 vel.", "combustible": "Gasolina", "puertas": 5, "capacidad_pasajeros": 5
             },
+            "imagenes_url": [
+                "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/2024_Suzuki_Swift_1.2_Mild_Hybrid_Ultra_front.jpg/960px-2024_Suzuki_Swift_1.2_Mild_Hybrid_Ultra_front.jpg"
+            ],
             "descuentos": [{
                 "codigo": "PRIMERAUTO", "descripcion": "Descuento especial pago al contado",
                 "tipo": "monto_fijo", "valor": 600,
@@ -245,6 +257,9 @@ def run_seed():
                 "motor": "1.6L 4 cilindros", "cilindrada": "1598 cc", "potencia": "118 HP",
                 "transmision": "Automática CVT", "combustible": "Gasolina", "puertas": 5, "capacidad_pasajeros": 5
             },
+            "imagenes_url": [
+                "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/2021_Nissan_Kicks_SR_in_Electric_Blue_Metallic%2C_Front_Left%2C_09-20-2021.jpg/960px-2021_Nissan_Kicks_SR_in_Electric_Blue_Metallic%2C_Front_Left%2C_09-20-2021.jpg"
+            ],
             "descuentos": [],
             "num_unidades": 3
         },
@@ -256,6 +271,9 @@ def run_seed():
                 "motor": "2.5L Turbo Diésel", "cilindrada": "2488 cc", "potencia": "188 HP",
                 "transmision": "Manual 6 vel.", "combustible": "Diésel", "puertas": 4, "capacidad_pasajeros": 5
             },
+            "imagenes_url": [
+                "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/2022_Nissan_Frontier_PRO-4X_in_Tactical_Green_Metallic%2C_Front_Left%2C_06-11-2022.jpg/960px-2022_Nissan_Frontier_PRO-4X_in_Tactical_Green_Metallic%2C_Front_Left%2C_06-11-2022.jpg"
+            ],
             "descuentos": [],
             "num_unidades": 3
         },
@@ -267,6 +285,9 @@ def run_seed():
                 "motor": "2.0L Smartstream", "cilindrada": "1999 cc", "potencia": "154 HP",
                 "transmision": "Automática 6 vel.", "combustible": "Gasolina", "puertas": 5, "capacidad_pasajeros": 5
             },
+            "imagenes_url": [
+                "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/2022_Hyundai_Tucson_SEL_in_Amazon_Gray%2C_Front_Left%2C_04-28-2022.jpg/960px-2022_Hyundai_Tucson_SEL_in_Amazon_Gray%2C_Front_Left%2C_04-28-2022.jpg"
+            ],
             "descuentos": [{
                 "codigo": "HYUNDAI4", "descripcion": "4% de descuento por aniversario",
                 "tipo": "porcentaje", "valor": 4,
@@ -282,6 +303,9 @@ def run_seed():
                 "motor": "2.0L MPI", "cilindrada": "1999 cc", "potencia": "154 HP",
                 "transmision": "Automática 6 vel.", "combustible": "Gasolina", "puertas": 5, "capacidad_pasajeros": 5
             },
+            "imagenes_url": [
+                "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/2023_Kia_Sportage_X-Line_AWD_in_Jungle_Green%2C_Front_Left%2C_06-18-2022.jpg/960px-2023_Kia_Sportage_X-Line_AWD_in_Jungle_Green%2C_Front_Left%2C_06-18-2022.jpg"
+            ],
             "descuentos": [],
             "num_unidades": 4
         },
@@ -293,6 +317,9 @@ def run_seed():
                 "motor": "1.2L Turbo", "cilindrada": "1199 cc", "potencia": "130 HP",
                 "transmision": "Automática 6 vel.", "combustible": "Gasolina", "puertas": 5, "capacidad_pasajeros": 5
             },
+            "imagenes_url": [
+                "https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Chevrolet_Tracker_Premier_1.2_Turbo_2021_%28front%29.jpg/960px-Chevrolet_Tracker_Premier_1.2_Turbo_2021_%28front%29.jpg"
+            ],
             "descuentos": [{
                 "codigo": "TURBO800", "descripcion": "Bono directo de fábrica",
                 "tipo": "monto_fijo", "valor": 800,
@@ -308,6 +335,9 @@ def run_seed():
                 "motor": "2.4L MIVEC Diésel", "cilindrada": "2442 cc", "potencia": "181 HP",
                 "transmision": "Automática 6 vel.", "combustible": "Diésel", "puertas": 4, "capacidad_pasajeros": 5
             },
+            "imagenes_url": [
+                "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/2019_Mitsubishi_L200_Barbarian_X_DI-D_4WD_2.3_Front.jpg/960px-2019_Mitsubishi_L200_Barbarian_X_DI-D_4WD_2.3_Front.jpg"
+            ],
             "descuentos": [],
             "num_unidades": 3
         }
@@ -353,7 +383,7 @@ def run_seed():
             "descripcion": item["descripcion"],
             "precio_base": item["precio_base"],
             "especificaciones_generales": item["especificaciones_generales"],
-            "imagenes_url": [],
+            "imagenes_url": item["imagenes_url"],
             "descuentos": item["descuentos"],
             "unidades": unidades
         })
