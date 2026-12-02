@@ -1,0 +1,19 @@
+<!-- index.html PROVISIONAL: Fernando lo reemplazará con el diseño final -->
+{% extends 'base.html' %}
+{% block title %}Inicio - Concesionario{% endblock %}
+{% block content %}
+  <div class="p-5 mb-4 bg-light rounded-3">
+    <h1 class="display-5">Concesionario de autos</h1>
+    <p class="lead">Proyecto final de Bases de Datos II · Flask + MongoDB Atlas</p>
+
+    {% if conectado %}
+      <span class="badge bg-success fs-6">Conectado a MongoDB Atlas</span>
+    {% else %}
+      <span class="badge bg-danger fs-6">Sin conexión a la base de datos</span>
+    {% endif %}
+
+    <div class="mt-4">
+      <a href="/autos" class="btn btn-primary btn-lg">Ver catálogo</a>
+    </div>
+  </div>
+{% endblock %}
