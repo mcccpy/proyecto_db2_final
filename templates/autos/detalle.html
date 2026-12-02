@@ -27,6 +27,7 @@
     <div class="d-flex gap-2 mt-4">
       <a href="{{ url_for('autos.editar', id=auto._id) }}" class="btn btn-warning btn-lg">Editar</a>
       <a href="{{ url_for('autos.eliminar', id=auto._id) }}" class="btn btn-danger btn-lg">Eliminar</a>
+      <a href="{{ url_for('autos.lote', id=auto._id) }}" class="btn btn-success btn-lg">+ Ingreso de lote</a>
     </div>
   </div>
 </div>
@@ -43,4 +44,41 @@
     <tr><th>Pasajeros</th><td>{{ ficha.capacidad_pasajeros or '—' }}</td></tr>
   </tbody>
 </table>
+
+{# R3: tabla de unidades físicas con su equipamiento, placa y estado #}
+<h5 class="mt-5">Unidades ({{ auto.unidades | length }})</h5>
+{% if auto.unidades %}
+<div class="table-responsive">
+<table class="table table-hover align-middle">
+  <thead class="table-dark">
+    <tr><th>VIN</th><th>Color</th><th>Equipamiento</th><th>Placa</th><th>Km</th><th>Ubicación</th><th>Ingreso</th><th>Estado</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for u in auto.unidades %}
+    <tr>
+      <td><code>{{ u.vin }}</code></td>
+      <td>{{ u.color }}</td>
+      <td>{{ u.equipamiento or '—' }}</td>
+      <td>{% if u.placa %}{{ u.placa }}{% else %}<span class="text-muted">Sin placa</span>{% endif %}</td>
+      <td>{{ u.kilometraje or 0 }}</td>
+      <td>{{ u.ubicacion_lote or '—' }}</td>
+      <td>{{ u.fecha_ingreso.strftime('%d/%m/%Y') if u.fecha_ingreso else '—' }}</td>
+      <td>
+        {% set colores_estado = {'disponible': 'success', 'vendido': 'secondary', 'reservado': 'warning', 'mantenimiento': 'info'} %}
+        <span class="badge bg-{{ colores_estado.get(u.estado, 'light') }}">{{ u.estado }}</span>
+      </td>
+      <td>
+        {% if u.estado == 'disponible' %}
+          <a href="/ventas/new?unidad={{ auto._id }}|{{ u.unidad_id }}" class="btn btn-sm btn-primary">Vender</a>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+  <div class="alert alert-info">Este modelo todavía no tiene unidades.
+    <a href="{{ url_for('autos.lote', id=auto._id) }}">Registra un lote</a>.</div>
+{% endif %}
 {% endblock %}

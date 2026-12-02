@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Ingreso de lote - {{ auto.nombre }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('autos.detalle', id=auto._id) }}" class="btn btn-link px-0 mb-3">&larr; Volver al detalle</a>
+<h1 class="h2">Ingreso de lote</h1>
+<p class="lead">{{ auto.nombre }} · stock actual: {{ auto.stock }} unidad(es)</p>
+
+<form method="post" class="card shadow-sm">
+  <div class="card-body">
+    <p class="text-muted">Registra varias unidades iguales de este modelo. El VIN y el número de motor de cada
+      unidad se generan automáticamente. Las unidades nuevas ingresan sin placa.</p>
+    <div class="row g-3">
+      <div class="col-md-2">
+        <label class="form-label">Cantidad *</label>
+        <input type="number" name="cantidad" class="form-control" min="1" max="50" required value="{{ form.cantidad }}">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Color *</label>
+        <input type="text" name="color" class="form-control" required placeholder="Blanco Perlado" value="{{ form.color or '' }}">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Equipamiento *</label>
+        <select name="equipamiento" class="form-select" required>
+          <option value="">-- Elige --</option>
+          {% for e in equipamientos %}
+            <option value="{{ e }}" {% if form.equipamiento == e %}selected{% endif %}>{{ e }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Kilometraje</label>
+        <input type="number" name="kilometraje" class="form-control" min="0" value="{{ form.kilometraje }}">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Ubicación</label>
+        <input type="text" name="ubicacion_lote" class="form-control" placeholder="Patio Norte" value="{{ form.ubicacion_lote or '' }}">
+      </div>
+    </div>
+  </div>
+  <div class="card-footer d-flex gap-2">
+    <button type="submit" class="btn btn-success btn-lg">Registrar lote</button>
+    <a href="{{ url_for('autos.detalle', id=auto._id) }}" class="btn btn-secondary btn-lg">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

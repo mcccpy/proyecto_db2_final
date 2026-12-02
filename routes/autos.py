@@ -2,39 +2,30 @@ import os
 import re
 import uuid
 
+from datetime import datetime
+
 from bson import ObjectId
 from flask import (Blueprint, render_template, request, redirect, url_for,
-                   flash, current_app, abort)
+                   flash, current_app)
 from werkzeug.utils import secure_filename
 
-from models.auto import Auto, CATEGORIAS, preparar_para_vista
+from models.auto import Auto, CATEGORIAS, EQUIPAMIENTOS, preparar_para_vista, a_numero
+from routes import get_db, revisar_conexion, buscar_por_id
 
 autos_bp = Blueprint('autos', __name__, url_prefix='/autos')
+autos_bp.before_request(revisar_conexion)  # si no hay base de datos, vuelve al inicio con aviso
 
 EXTENSIONES_PERMITIDAS = {'jpg', 'jpeg', 'png', 'webp'}
 
 
 def coleccion():
     """Colección de MongoDB donde están los autos."""
-    return current_app.config['DB']['modelos_autos']
-
-
-@autos_bp.before_request
-def revisar_conexion():
-    """Antes de cualquier ruta de autos: si no hay base de datos, volvemos al inicio con un aviso."""
-    if current_app.config['DB'] is None:
-        flash('Sin conexión a la base de datos. Revisa el acceso a MongoDB Atlas.', 'danger')
-        return redirect('/')
+    return get_db()['modelos_autos']
 
 
 def buscar_auto(id):
     """Busca un auto por su _id. Si el id no es válido o no existe → página 404."""
-    if not ObjectId.is_valid(id):
-        abort(404)
-    auto = coleccion().find_one({'_id': ObjectId(id)})
-    if auto is None:
-        abort(404)
-    return auto
+    return buscar_por_id('modelos_autos', id)
 
 
 def guardar_imagen(errores):
@@ -177,3 +168,57 @@ def eliminar(id):
 
     # GET: pantalla de confirmación
     return render_template('autos/eliminar.html', auto=preparar_para_vista(auto))
+
+
+# ---------- INGRESO DE LOTE (R4) ----------
+@autos_bp.route('/<id>/lote', methods=['GET', 'POST'])
+def lote(id):
+    """Registra N unidades iguales (mismo color y equipamiento) de un modelo que ya existe."""
+    auto = buscar_auto(id)
+
+    if request.method == 'POST':
+        errores = []
+        cantidad = a_numero(request.form.get('cantidad'), int, 'Cantidad', errores, obligatorio=True)
+        kilometraje = a_numero(request.form.get('kilometraje'), int, 'Kilometraje', errores) or 0
+        color = request.form.get('color', '').strip()
+        equipamiento = request.form.get('equipamiento', '')
+        ubicacion = request.form.get('ubicacion_lote', '').strip()
+
+        if cantidad is not None and not (1 <= cantidad <= 50):
+            errores.append('La cantidad debe estar entre 1 y 50.')
+        if not color:
+            errores.append('El color es obligatorio.')
+        if equipamiento not in EQUIPAMIENTOS:
+            errores.append('Elige un nivel de equipamiento.')
+        if kilometraje < 0:
+            errores.append('El kilometraje no puede ser negativo.')
+
+        if errores:
+            for e in errores:
+                flash(e, 'danger')
+            return render_template('autos/lote.html', auto=preparar_para_vista(auto),
+                                   form=request.form, equipamientos=EQUIPAMIENTOS)
+
+        # Cada unidad física tiene su propio unidad_id, VIN y número de motor (se generan solos)
+        nuevas = []
+        for _ in range(cantidad):
+            nuevas.append({
+                'unidad_id': ObjectId(),
+                'vin': uuid.uuid4().hex[:17].upper(),
+                'numero_motor': 'MOT-' + uuid.uuid4().hex[:8].upper(),
+                'color': color,
+                'kilometraje': kilometraje,
+                'ubicacion_lote': ubicacion,
+                'estado': 'disponible',
+                'fecha_ingreso': datetime.now(),
+                'placa': None,            # las unidades nuevas llegan sin placa
+                'equipamiento': equipamiento,
+            })
+
+        # $push con $each agrega varias unidades al array embebido en una sola operación
+        coleccion().update_one({'_id': auto['_id']}, {'$push': {'unidades': {'$each': nuevas}}})
+        flash(f'Se registraron {cantidad} unidad(es) nuevas.', 'success')
+        return redirect(url_for('autos.detalle', id=id))
+
+    return render_template('autos/lote.html', auto=preparar_para_vista(auto),
+                           form={'cantidad': 1, 'kilometraje': 0}, equipamientos=EQUIPAMIENTOS)

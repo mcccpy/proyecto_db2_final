@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Registrar usuario{% endblock %}
+{% block content %}
+<h1 class="h2 mb-4">Registrar {{ 'vendedor' if form.rol == 'vendedor' else 'cliente' }}</h1>
+<form method="post" class="card shadow-sm">
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label">Rol *</label>
+        <select name="rol" id="rol" class="form-select">
+          {% for valor, texto in roles.items() %}
+            <option value="{{ valor }}" {% if form.rol == valor %}selected{% endif %}>{{ texto }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-8">
+        <label class="form-label">Nombre completo *</label>
+        <input type="text" name="nombre" class="form-control" required value="{{ form.nombre or '' }}">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Email</label>
+        <input type="email" name="email" class="form-control" value="{{ form.email or '' }}">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Teléfono</label>
+        <input type="text" name="telefono" class="form-control" placeholder="+591 70012345" value="{{ form.telefono or '' }}">
+      </div>
+      {# Campos que solo usa el cliente #}
+      <div class="col-md-6 solo-comprador">
+        <label class="form-label">CI / NIT *</label>
+        <input type="text" name="ci_nit" class="form-control" value="{{ form.ci_nit or '' }}">
+      </div>
+      <div class="col-md-6 solo-comprador">
+        <label class="form-label">Dirección</label>
+        <input type="text" name="direccion" class="form-control" value="{{ form.direccion or '' }}">
+      </div>
+      {# Campos que solo usa el vendedor #}
+      <div class="col-md-6 solo-vendedor">
+        <label class="form-label">Código de empleado *</label>
+        <input type="text" name="codigo_empleado" class="form-control" placeholder="VEND-042" value="{{ form.codigo_empleado or '' }}">
+      </div>
+      <div class="col-md-6 solo-vendedor">
+        <label class="form-label">Sucursal</label>
+        <input type="text" name="sucursal" class="form-control" placeholder="Central" value="{{ form.sucursal or '' }}">
+      </div>
+    </div>
+  </div>
+  <div class="card-footer d-flex gap-2">
+    <button type="submit" class="btn btn-success btn-lg">Registrar</button>
+    <a href="{{ url_for('clientes.lista') }}" class="btn btn-secondary btn-lg">Cancelar</a>
+  </div>
+</form>
+
+<script>
+  // Muestra solo los campos del rol elegido
+  function mostrarCamposRol() {
+    const rol = document.getElementById('rol').value;
+    document.querySelectorAll('.solo-comprador').forEach(e => e.style.display = rol === 'comprador' ? '' : 'none');
+    document.querySelectorAll('.solo-vendedor').forEach(e => e.style.display = rol === 'vendedor' ? '' : 'none');
+  }
+  document.getElementById('rol').addEventListener('change', mostrarCamposRol);
+  mostrarCamposRol();
+</script>
+{% endblock %}

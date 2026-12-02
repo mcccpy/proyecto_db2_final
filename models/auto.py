@@ -7,6 +7,7 @@ en el mismo documento, pero se manejan en otras fases (lotes, ventas, ofertas).
 
 CATEGORIAS = ["Sedán", "SUV", "Camioneta", "Hatchback", "Deportivo"]
 IMAGEN_POR_DEFECTO = "/static/img/default-car.jpg"
+EQUIPAMIENTOS = ["Base", "Intermedio", "Full"]
 
 
 class Auto:

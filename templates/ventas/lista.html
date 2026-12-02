@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Ventas{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h2 mb-0">Ventas</h1>
+  <a href="{{ url_for('ventas.nueva') }}" class="btn btn-success btn-lg">+ Nueva venta</a>
+</div>
+
+<ul class="nav nav-pills mb-3">
+  <li class="nav-item"><a class="nav-link {% if not solo_pendientes %}active{% endif %}" href="{{ url_for('ventas.lista') }}">Todas</a></li>
+  <li class="nav-item"><a class="nav-link {% if solo_pendientes %}active{% endif %}" href="{{ url_for('ventas.lista', filtro='plazos') }}">A plazos con cuotas pendientes</a></li>
+</ul>
+
+{% if ventas %}
+<div class="table-responsive">
+<table class="table table-hover align-middle">
+  <thead class="table-dark">
+    <tr><th>Factura</th><th>Fecha</th><th>Cliente</th><th>Auto</th><th>Vendedor</th><th>Total</th><th>Pago</th><th>Estado</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for v in ventas %}
+    {% set u = v.unidades_vendidas[0] if v.unidades_vendidas else {} %}
+    {% set plazos = v.pago.plazos %}
+    <tr>
+      <td>{{ v.numero_factura }}</td>
+      <td>{{ v.fecha_venta.strftime('%d/%m/%Y') }}</td>
+      <td>{{ v.cliente.nombre }}</td>
+      <td>{{ u.marca }} {{ u.modelo }} {{ u.anio }}</td>
+      <td>{{ v.vendedor.nombre }}</td>
+      <td>$ {{ '{:,.2f}'.format(v.pago.total_pagado) }}</td>
+      <td>{{ metodos.get(v.pago.metodo, v.pago.metodo) }}
+        {% if plazos %}<br><small class="text-muted">{{ plazos.cuotas_pagadas }}/{{ plazos.cuotas }} cuotas</small>{% endif %}</td>
+      <td><span class="badge bg-{{ 'success' if v.estado_venta == 'completada' else 'warning text-dark' }}">{{ v.estado_venta }}</span></td>
+      <td><a href="{{ url_for('ventas.detalle', id=v._id) }}" class="btn btn-sm btn-primary">Ver</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+  <div class="alert alert-info">{{ 'No hay ventas a plazos pendientes.' if solo_pendientes else 'Todavía no hay ventas registradas.' }}</div>
+{% endif %}
+{% endblock %}
