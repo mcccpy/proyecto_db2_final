@@ -145,13 +145,13 @@ El docente revisa el Trello y el historial de commits, así que el avance tiene 
    el formato "VC-xx: descripción".
 
 ## Plan de fases de Daniel (con tarjetas del Trello)
-Cada fase = 1 commit. Las fases 1–3 cubren todo lo obligatorio de la docente (prioridad: presentamos pronto).
+Cada fase = 1 commit. No se crean tarjetas nuevas en el Trello; se usa este mapeo. Las fases 1–3 cubren todo lo obligatorio de la docente (prioridad: presentamos pronto).
 
 | Fase | Qué se hace | Tarjetas |
 |---|---|---|
 | 1 | Esqueleto y conexión: estructura, venv, requirements, .env, arreglo de database.py, Blueprints vacíos, base.html e index.html provisionales, inicio con estado de conexión | VC-4, VC-13, VC-14 |
 | 2 | CRUD completo de autos con imágenes: lista, nuevo, detalle con ficha técnica y stock, editar, eliminar con confirmación | VC-15, VC-16, VC-17, VC-18, VC-22, VC-24, "Página de detalle" |
-| 3 | Filtros combinados en /autos: categoría, texto, rango de precio | "Filtros combinados" |
-| 4 | Unidades y lotes, clientes, ventas que descuentan stock, ventas a plazos con pago de cuotas (R2–R6, R13) | VC-19, VC-20, VC-23, VC-25, "Ingreso de lotes", "Ventas a plazos" |
-| 5 | Ofertas (CRUD y precio con descuento) y dashboard con consultas.py de Mateo, o versión provisional con las mismas firmas (R8–R12) | "Ofertas", "Dashboard" |
-| 6 | Integración: juntar lo de Mateo y Fernando, probar todo, corregir errores | VC-30 |
+| 3 | Filtros combinados en /autos: categoría, texto, rango de precio | VC-10, VC-11 |
+| 4 | Unidades y lotes, clientes, ventas que descuentan stock, ventas a plazos con pago de cuotas (R2–R6, R13) | VC-19, VC-20, VC-23, VC-25 |
+| 5 | Ofertas (CRUD y precio con descuento) y dashboard con consultas.py de Mateo, o versión provisional con las mismas firmas (R8–R12) | (sin código VC) |
+| 6 | Integración: juntar lo de Mateo y Fernando, probar todo, corregir errores | VC-27, VC-28, VC-29, VC-30 |

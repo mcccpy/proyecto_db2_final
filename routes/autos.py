@@ -1,4 +1,5 @@
 import os
+import re
 import uuid
 
 from bson import ObjectId
@@ -66,8 +67,41 @@ def borrar_imagenes_subidas(imagenes):
 # ---------- LISTA ----------
 @autos_bp.route('/', strict_slashes=False)  # responde en /autos y /autos/
 def lista():
-    autos = [preparar_para_vista(a) for a in coleccion().find().sort('marca', 1)]
-    return render_template('autos/lista.html', autos=autos)
+    # Leemos los filtros de la URL (querystring), ej: /autos?categoria=SUV&q=toyota&precio_min=20000
+    filtros = {
+        'categoria': request.args.get('categoria', '').strip(),
+        'q': request.args.get('q', '').strip(),
+        'precio_min': request.args.get('precio_min', '').strip(),
+        'precio_max': request.args.get('precio_max', '').strip(),
+    }
+
+    # Armamos la consulta de MongoDB. Cada filtro elegido se suma a la consulta (se combinan con AND).
+    consulta = {}
+
+    if filtros['categoria'] in CATEGORIAS:
+        consulta['categoria'] = filtros['categoria']
+
+    if filtros['q']:
+        # Texto en marca O modelo; $options 'i' = sin distinguir mayúsculas.
+        # re.escape evita que caracteres como "." o "+" se tomen como parte de la expresión regular.
+        texto = {'$regex': re.escape(filtros['q']), '$options': 'i'}
+        consulta['$or'] = [{'marca': texto}, {'modelo': texto}]
+
+    # Rango de precio: $gte = mayor o igual, $lte = menor o igual
+    rango = {}
+    for campo, operador in (('precio_min', '$gte'), ('precio_max', '$lte')):
+        if filtros[campo]:
+            try:
+                rango[operador] = float(filtros[campo])
+            except ValueError:
+                flash(f'El precio {"mínimo" if campo == "precio_min" else "máximo"} debe ser un número.', 'warning')
+    if rango:
+        consulta['precio_base'] = rango
+
+    autos = [preparar_para_vista(a) for a in coleccion().find(consulta).sort('marca', 1)]
+    hay_filtros = any(filtros.values())
+    return render_template('autos/lista.html', autos=autos, filtros=filtros,
+                           categorias=CATEGORIAS, hay_filtros=hay_filtros)
 
 
 # ---------- NUEVO ----------

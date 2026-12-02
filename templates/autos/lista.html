@@ -6,6 +6,41 @@
   <a href="{{ url_for('autos.nuevo') }}" class="btn btn-success btn-lg">+ Nuevo auto</a>
 </div>
 
+{# Filtros combinables: se envían por GET y el formulario conserva lo elegido #}
+<form method="get" action="{{ url_for('autos.lista') }}" class="card card-body shadow-sm mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3">
+      <label class="form-label">Buscar (marca o modelo)</label>
+      <input type="text" name="q" class="form-control" placeholder="Ej: toyota" value="{{ filtros.q }}">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Categoría</label>
+      <select name="categoria" class="form-select">
+        <option value="">Todas</option>
+        {% for c in categorias %}
+          <option value="{{ c }}" {% if filtros.categoria == c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label">Precio mín. (USD)</label>
+      <input type="number" name="precio_min" class="form-control" min="0" step="0.01" value="{{ filtros.precio_min }}">
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label">Precio máx. (USD)</label>
+      <input type="number" name="precio_max" class="form-control" min="0" step="0.01" value="{{ filtros.precio_max }}">
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-primary flex-fill">Filtrar</button>
+      <a href="{{ url_for('autos.lista') }}" class="btn btn-outline-secondary flex-fill">Limpiar</a>
+    </div>
+  </div>
+</form>
+
+{% if hay_filtros %}
+  <p class="text-muted">{{ autos | length }} resultado(s) con los filtros elegidos.</p>
+{% endif %}
+
 {% if autos %}
 <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
   {% for auto in autos %}
@@ -32,6 +67,9 @@
   </div>
   {% endfor %}
 </div>
+{% elif hay_filtros %}
+  <div class="alert alert-warning">Ningún auto coincide con los filtros.
+    <a href="{{ url_for('autos.lista') }}">Ver todos</a>.</div>
 {% else %}
   <div class="alert alert-info">Todavía no hay autos registrados.
     <a href="{{ url_for('autos.nuevo') }}">Registra el primero</a>.</div>
