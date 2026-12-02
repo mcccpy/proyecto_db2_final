@@ -46,12 +46,20 @@
   {% for auto in autos %}
   <div class="col">
     <div class="card h-100 shadow-sm">
+      {% if auto.oferta %}<span class="badge bg-danger position-absolute m-2 fs-6">OFERTA</span>{% endif %}
       <img src="{{ auto.imagen }}" class="card-img-top auto-img" alt="{{ auto.nombre }}"
            onerror="this.src='{{ url_for('static', filename='img/default-car.jpg') }}'">
       <div class="card-body">
         <span class="badge bg-secondary mb-2">{{ auto.categoria }}</span>
         <h5 class="card-title">{{ auto.nombre }}</h5>
-        <p class="fs-4 fw-bold text-primary mb-1">$ {{ '{:,.2f}'.format(auto.precio_base) }}</p>
+        {% if auto.oferta %}
+          {# R10: precio con descuento #}
+          <div><span class="text-muted text-decoration-line-through">$ {{ '{:,.2f}'.format(auto.precio_base) }}</span>
+            <span class="badge bg-danger">-{{ auto.descuento_pct }}%</span></div>
+          <p class="fs-4 fw-bold text-danger mb-1">$ {{ '{:,.2f}'.format(auto.precio_final) }}</p>
+        {% else %}
+          <p class="fs-4 fw-bold text-primary mb-1">$ {{ '{:,.2f}'.format(auto.precio_base) }}</p>
+        {% endif %}
         {% if auto.stock > 0 %}
           <span class="badge bg-success">Stock: {{ auto.stock }}</span>
         {% else %}

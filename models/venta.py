@@ -4,7 +4,7 @@ Usa el patrón REFERENCIA EXTENDIDA: además del _id del cliente, del vendedor y
 copia sus datos clave (nombre, VIN, precio...). Así la factura no cambia aunque después
 el auto suba de precio o el vendedor cambie de nombre.
 """
-from datetime import datetime
+from models.auto import calcular_descuento, ahora_utc
 
 METODOS_PAGO = {
     'efectivo': 'Efectivo',
@@ -25,6 +25,9 @@ class Venta:
 
     def to_db(self):
         precio = self.auto['precio_base']
+        # Oferta: si el modelo tiene un descuento vigente, se aplica y se guarda en la venta
+        descuento, monto_descuento = calcular_descuento(self.auto)
+        total = round(precio - monto_descuento, 2)
         perfil_cliente = self.cliente.get('perfil_especifico') or {}
         perfil_vendedor = self.vendedor.get('perfil_especifico') or {}
 
@@ -32,21 +35,21 @@ class Venta:
             'metodo': self.metodo,
             'moneda': 'USD',
             'subtotal': precio,
-            'total_descuentos': 0.0,   # las ofertas se aplican en la fase de ofertas
+            'total_descuentos': monto_descuento,
             'impuestos': 0.0,
-            'total_pagado': precio,
+            'total_pagado': total,
         }
         # A plazos: guardamos cuántas cuotas son, cuánto vale cada una y cuántas se pagaron
         if self.metodo == 'financiamiento':
             pago['plazos'] = {
                 'cuotas': self.cuotas,
-                'monto_cuota': round(precio / self.cuotas, 2),
+                'monto_cuota': round(total / self.cuotas, 2),
                 'cuotas_pagadas': 0,
             }
 
         return {
             'numero_factura': self.numero_factura,
-            'fecha_venta': datetime.now(),
+            'fecha_venta': ahora_utc(),
             # A plazos queda pendiente hasta pagar todas las cuotas
             'estado_venta': 'pendiente_pago' if self.metodo == 'financiamiento' else 'completada',
             'cliente': {
@@ -69,8 +72,9 @@ class Venta:
                 'vin': self.unidad['vin'],
                 'color': self.unidad.get('color', ''),
                 'precio_lista': precio,
-                'descuento_aplicado': None,
-                'precio_final_unidad': precio,
+                'descuento_aplicado': ({'codigo': descuento['codigo'], 'monto_descontado': monto_descuento}
+                                       if descuento else None),
+                'precio_final_unidad': total,
             }],
             'pago': pago,
         }

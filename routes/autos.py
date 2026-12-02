@@ -2,14 +2,12 @@ import os
 import re
 import uuid
 
-from datetime import datetime
-
 from bson import ObjectId
 from flask import (Blueprint, render_template, request, redirect, url_for,
                    flash, current_app)
 from werkzeug.utils import secure_filename
 
-from models.auto import Auto, CATEGORIAS, EQUIPAMIENTOS, preparar_para_vista, a_numero
+from models.auto import Auto, CATEGORIAS, EQUIPAMIENTOS, preparar_para_vista, a_numero, ahora_utc
 from routes import get_db, revisar_conexion, buscar_por_id
 
 autos_bp = Blueprint('autos', __name__, url_prefix='/autos')
@@ -210,7 +208,7 @@ def lote(id):
                 'kilometraje': kilometraje,
                 'ubicacion_lote': ubicacion,
                 'estado': 'disponible',
-                'fecha_ingreso': datetime.now(),
+                'fecha_ingreso': ahora_utc(),
                 'placa': None,            # las unidades nuevas llegan sin placa
                 'equipamiento': equipamiento,
             })

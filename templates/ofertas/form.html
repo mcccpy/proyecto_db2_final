@@ -1,0 +1,64 @@
+{# Formulario para crear (auto=None) o editar (auto = modelo de la oferta) #}
+{% extends 'base.html' %}
+{% block title %}{{ 'Editar oferta' if auto else 'Nueva oferta' }}{% endblock %}
+{% block content %}
+<h1 class="h2 mb-4">{{ 'Editar oferta' if auto else 'Nueva oferta' }}</h1>
+<form method="post" class="card shadow-sm">
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-8">
+        <label class="form-label">Modelo de auto *</label>
+        {% if auto %}
+          <input type="text" class="form-control" disabled value="{{ auto.marca }} {{ auto.modelo }} {{ auto.anio }} ($ {{ '{:,.2f}'.format(auto.precio_base) }})">
+        {% else %}
+          <select name="modelo_id" class="form-select" required>
+            <option value="">-- Elige --</option>
+            {% for a in autos %}
+              <option value="{{ a._id }}" {% if form.modelo_id == a._id|string %}selected{% endif %}>
+                {{ a.marca }} {{ a.modelo }} {{ a.anio }} ($ {{ '{:,.2f}'.format(a.precio_base) }})</option>
+            {% endfor %}
+          </select>
+        {% endif %}
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Código *</label>
+        <input type="text" name="codigo" class="form-control text-uppercase" required placeholder="BONO2026" value="{{ form.codigo or '' }}">
+      </div>
+      <div class="col-12">
+        <label class="form-label">Descripción (título de la oferta) *</label>
+        <input type="text" name="descripcion" class="form-control" required value="{{ form.descripcion or '' }}">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Tipo *</label>
+        <select name="tipo" class="form-select" required>
+          {% for valor, texto in tipos.items() %}
+            <option value="{{ valor }}" {% if form.tipo == valor %}selected{% endif %}>{{ texto }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Valor *</label>
+        <input type="number" name="valor" class="form-control" required min="0" step="0.01" value="{{ form.valor if form.valor is not none else '' }}">
+      </div>
+      <div class="col-md-4 d-flex align-items-end">
+        <div class="form-check form-switch fs-5">
+          <input class="form-check-input" type="checkbox" name="activo" id="activo" {% if form.activo == 'on' %}checked{% endif %}>
+          <label class="form-check-label" for="activo">Activa</label>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Desde *</label>
+        <input type="date" name="fecha_inicio" class="form-control" required value="{{ form.fecha_inicio or '' }}">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Hasta *</label>
+        <input type="date" name="fecha_fin" class="form-control" required value="{{ form.fecha_fin or '' }}">
+      </div>
+    </div>
+  </div>
+  <div class="card-footer d-flex gap-2">
+    <button type="submit" class="btn btn-success btn-lg">{{ 'Guardar cambios' if auto else 'Crear oferta' }}</button>
+    <a href="{{ url_for('ofertas.lista') }}" class="btn btn-secondary btn-lg">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

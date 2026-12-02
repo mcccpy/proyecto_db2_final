@@ -2,8 +2,10 @@
 
 Igual que product.py del tutorial, la clase guarda los datos y to_db() devuelve el
 diccionario que se guarda en MongoDB. Las unidades y los descuentos van embebidos
-en el mismo documento, pero se manejan en otras fases (lotes, ventas, ofertas).
+en el mismo documento (unidades → lotes y ventas, descuentos → ofertas).
 """
+
+from datetime import datetime, timezone
 
 CATEGORIAS = ["Sedán", "SUV", "Camioneta", "Hatchback", "Deportivo"]
 IMAGEN_POR_DEFECTO = "/static/img/default-car.jpg"
@@ -104,4 +106,43 @@ def preparar_para_vista(auto):
     auto['con_placa'] = len([u for u in disponibles if u.get('placa')])
     auto['sin_placa'] = auto['stock'] - auto['con_placa']
     auto['colores'] = sorted({u.get('color') for u in disponibles if u.get('color')})
+
+    # Oferta (R10): si hay un descuento vigente, calculamos el precio final
+    oferta, monto = calcular_descuento(auto)
+    auto['oferta'] = oferta
+    auto['monto_descuento'] = monto
+    auto['precio_final'] = auto.get('precio_base', 0) - monto
+    auto['descuento_pct'] = round(100 * monto / auto['precio_base']) if monto else 0
     return auto
+
+
+def ahora_utc():
+    """Fecha y hora actual en UTC (MongoDB guarda las fechas en UTC)."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+def estado_descuento(descuento, hoy=None):
+    """Devuelve 'vigente', 'programada', 'vencida' o 'inactiva' según el campo activo y las fechas."""
+    hoy = hoy or ahora_utc()
+    if not descuento.get('activo'):
+        return 'inactiva'
+    if descuento.get('fecha_inicio') and hoy < descuento['fecha_inicio']:
+        return 'programada'
+    if descuento.get('fecha_fin') and hoy > descuento['fecha_fin']:
+        return 'vencida'
+    return 'vigente'
+
+
+def calcular_descuento(auto):
+    """Busca el primer descuento vigente del modelo y calcula cuántos USD descuenta.
+    Devuelve (descuento, monto) o (None, 0) si no hay oferta."""
+    precio = auto.get('precio_base', 0)
+    for d in auto.get('descuentos', []):
+        if estado_descuento(d) == 'vigente':
+            if d.get('tipo') == 'porcentaje':
+                monto = precio * d.get('valor', 0) / 100
+            else:  # monto_fijo
+                monto = d.get('valor', 0)
+            monto = round(min(monto, precio), 2)  # nunca más que el precio
+            return d, monto
+    return None, 0

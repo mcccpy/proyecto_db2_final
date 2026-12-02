@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Ofertas{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h2 mb-0">Ofertas</h1>
+  <a href="{{ url_for('ofertas.nueva') }}" class="btn btn-success btn-lg">+ Nueva oferta</a>
+</div>
+
+{% if ofertas %}
+<div class="table-responsive">
+<table class="table table-hover align-middle">
+  <thead class="table-dark">
+    <tr><th>Código</th><th>Auto</th><th>Descripción</th><th>Descuento</th><th>Vigencia</th><th>Estado</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% set colores = {'vigente': 'success', 'programada': 'info', 'vencida': 'secondary', 'inactiva': 'dark'} %}
+    {% for o in ofertas %}
+    {% set d = o.oferta %}
+    <tr>
+      <td><code>{{ d.codigo }}</code></td>
+      <td><a href="/autos/{{ o._id }}">{{ o.auto_nombre }}</a></td>
+      <td>{{ d.descripcion }}</td>
+      <td>{% if d.tipo == 'porcentaje' %}{{ d.valor | round | int }} %{% else %}$ {{ '{:,.2f}'.format(d.valor) }}{% endif %}</td>
+      <td><small>{{ d.fecha_inicio.strftime('%d/%m/%Y') }} – {{ d.fecha_fin.strftime('%d/%m/%Y') }}</small></td>
+      <td><span class="badge bg-{{ colores[o.estado] }}">{{ o.estado }}</span></td>
+      <td class="text-nowrap">
+        <a href="{{ url_for('ofertas.editar', modelo_id=o._id, codigo=d.codigo) }}" class="btn btn-sm btn-warning">Editar</a>
+        <a href="{{ url_for('ofertas.eliminar', modelo_id=o._id, codigo=d.codigo) }}" class="btn btn-sm btn-danger">Eliminar</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="text-muted small">Solo las ofertas <strong>vigentes</strong> (activas y dentro de sus fechas) se aplican al precio y a las ventas.</p>
+{% else %}
+  <div class="alert alert-info">No hay ofertas registradas.</div>
+{% endif %}
+{% endblock %}

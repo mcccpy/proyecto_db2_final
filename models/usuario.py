@@ -3,7 +3,7 @@
 Los clientes tienen rol "comprador" y los vendedores rol "vendedor".
 No hay login, así que no se guarda contraseña.
 """
-from datetime import datetime
+from models.auto import ahora_utc
 
 ROLES = {'comprador': 'Cliente (comprador)', 'vendedor': 'Vendedor'}
 
@@ -23,7 +23,7 @@ class Usuario:
             'telefono': self.telefono,
             'rol': self.rol,
             'activo': True,
-            'fecha_registro': datetime.now(),
+            'fecha_registro': ahora_utc(),
             'perfil_especifico': self.perfil,
         }
 

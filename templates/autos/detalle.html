@@ -13,7 +13,18 @@
   <div class="col-lg-6">
     <span class="badge bg-secondary">{{ auto.categoria }}</span>
     <h1 class="h2 mt-2">{{ auto.nombre }}</h1>
-    <p class="fs-3 fw-bold text-primary">$ {{ '{:,.2f}'.format(auto.precio_base) }}</p>
+    {% if auto.oferta %}
+      {# R10: precio con descuento y datos de la oferta vigente #}
+      <div class="alert alert-danger py-2">
+        <strong>¡Oferta {{ auto.oferta.codigo }}!</strong> {{ auto.oferta.descripcion }}
+        <small class="d-block">Válida hasta el {{ auto.oferta.fecha_fin.strftime('%d/%m/%Y') }}</small>
+      </div>
+      <p class="mb-0"><span class="text-muted text-decoration-line-through fs-5">$ {{ '{:,.2f}'.format(auto.precio_base) }}</span>
+        <span class="badge bg-danger">-{{ auto.descuento_pct }}% (ahorras $ {{ '{:,.2f}'.format(auto.monto_descuento) }})</span></p>
+      <p class="fs-3 fw-bold text-danger">$ {{ '{:,.2f}'.format(auto.precio_final) }}</p>
+    {% else %}
+      <p class="fs-3 fw-bold text-primary">$ {{ '{:,.2f}'.format(auto.precio_base) }}</p>
+    {% endif %}
     {% if auto.descripcion %}<p>{{ auto.descripcion }}</p>{% endif %}
 
     <h5 class="mt-4">Stock</h5>
@@ -28,6 +39,7 @@
       <a href="{{ url_for('autos.editar', id=auto._id) }}" class="btn btn-warning btn-lg">Editar</a>
       <a href="{{ url_for('autos.eliminar', id=auto._id) }}" class="btn btn-danger btn-lg">Eliminar</a>
       <a href="{{ url_for('autos.lote', id=auto._id) }}" class="btn btn-success btn-lg">+ Ingreso de lote</a>
+      <a href="/ofertas/new?modelo_id={{ auto._id }}" class="btn btn-outline-danger btn-lg">+ Oferta</a>
     </div>
   </div>
 </div>

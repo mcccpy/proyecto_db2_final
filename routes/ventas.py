@@ -5,7 +5,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash
 
 from models.usuario import Usuario
 from models.venta import Venta, METODOS_PAGO
-from models.auto import a_numero
+from models.auto import a_numero, calcular_descuento
 from routes import get_db, revisar_conexion, buscar_por_id
 
 ventas_bp = Blueprint('ventas', __name__, url_prefix='/ventas')
@@ -20,13 +20,17 @@ def unidades_disponibles():
     """Lista de unidades en stock de todos los modelos, para el formulario de venta."""
     opciones = []
     for auto in get_db()['modelos_autos'].find({'unidades.estado': 'disponible'}).sort('marca', 1):
+        descuento, monto = calcular_descuento(auto)
+        precio = f"$ {auto['precio_base'] - monto:,.2f}"
+        if descuento:
+            precio += f" (oferta {descuento['codigo']}, antes $ {auto['precio_base']:,.2f})"
         for u in auto.get('unidades', []):
             if u.get('estado') == 'disponible':
                 opciones.append({
                     # El valor junta el _id del modelo y el unidad_id: "modelo|unidad"
                     'valor': f"{auto['_id']}|{u['unidad_id']}",
                     'texto': f"{auto['marca']} {auto['modelo']} {auto['anio']} · {u.get('color', '')} · "
-                             f"{u.get('equipamiento', '')} · VIN {u['vin']} · $ {auto['precio_base']:,.2f}",
+                             f"{u.get('equipamiento', '')} · VIN {u['vin']} · {precio}",
                 })
     return opciones
 

@@ -63,7 +63,7 @@ No hay login ni contraseñas: clientes y vendedores son `usuarios` con rol. El m
 ```
 app.py              # create_app(), registra blueprints, errorhandler 404 → 404.html
 database.py         # de Mateo: dbConnection() lee MONGO_URI y MONGO_DB del .env
-models/             # auto.py (modelos_autos), usuario.py, venta.py (clase con to_db() como product.py del video)
+models/             # auto.py (modelos_autos), usuario.py, venta.py, oferta.py (clase con to_db() como product.py del video)
 routes/             # autos.py, ventas.py, clientes.py, ofertas.py, dashboard.py, main.py (Blueprints)
 templates/          # base.html, index.html, 404.html, autos/, ventas/, clientes/, ofertas/, dashboard.html
 static/             # css/styles.css, img/default-car.jpg, uploads/ (con .gitkeep)

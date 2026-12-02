@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Eliminar oferta{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <div class="card border-danger shadow-sm">
+      <div class="card-header bg-danger text-white"><h1 class="h4 mb-0">¿Eliminar esta oferta?</h1></div>
+      <div class="card-body">
+        <p class="mb-1"><strong>Código:</strong> {{ oferta.codigo }}</p>
+        <p class="mb-1"><strong>Auto:</strong> {{ auto.marca }} {{ auto.modelo }} {{ auto.anio }}</p>
+        <p class="mb-3"><strong>Descripción:</strong> {{ oferta.descripcion }}</p>
+        <div class="alert alert-warning mb-0">Las ventas que ya usaron esta oferta no cambian: guardan una copia del descuento aplicado.</div>
+      </div>
+      <div class="card-footer d-flex gap-2">
+        <form method="post"><button type="submit" class="btn btn-danger btn-lg">Sí, eliminar</button></form>
+        <a href="{{ url_for('ofertas.lista') }}" class="btn btn-secondary btn-lg">Cancelar</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
