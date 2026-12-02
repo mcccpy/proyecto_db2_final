@@ -35,8 +35,9 @@ usa versiones provisionales mínimas de base.html e index.html.
 - R8 auto más vendido · R9 datos para decisiones (ventas, reclamos, consultas) · R12 ventas por vendedor
   → página `/dashboard` usando las funciones de `consultas.py`
 - R10 mostrar ofertas (precio con descuento en lista, detalle e inicio) · R11 CRUD de ofertas
+  (las ofertas son el array `descuentos` embebido en cada modelo, no una colección aparte)
 - R13 seguimiento de ventas a plazos: ver cuotas pagadas/pendientes y botón "registrar pago de cuota"
-No hay login: el menú separa secciones (Catálogo, Ventas, Clientes, Ofertas, Dashboard).
+No hay login ni contraseñas: clientes y vendedores son `usuarios` con rol. El menú separa secciones (Catálogo, Ventas, Clientes, Ofertas, Dashboard).
 
 ## Stack y reglas
 - Python 3.13 (Windows, PowerShell), Flask, pymongo, python-dotenv, certifi. Mantener `requirements.txt`.
@@ -45,14 +46,16 @@ No hay login: el menú separa secciones (Catálogo, Ventas, Clientes, Ofertas, D
 - La conexión está en `database.py` de Mateo con su función `dbConnection()` (devuelve la db o `None` si falla);
   `app.py` la llama una vez y la guarda en `app.config['DB']`.
 - Identificar documentos siempre por `_id` (ObjectId), nunca por nombre. ObjectId inválido → 404.
-- Convertir tipos del formulario: precio float; anio, kilometraje, cilindrada, potencia, puertas, pasajeros int.
+- Convertir tipos del formulario: precio_base y valor de descuento float; anio, kilometraje, cilindrada, potencia,
+  puertas, capacidad_pasajeros, cuotas int.
   Validar campos obligatorios y mostrar errores con flash.
 - Templates heredan de `base.html` con `{% block title %}` y `{% block content %}`.
   Mensajes: `flash(msg, categoria)` con categorías de Bootstrap (success, danger, warning, info).
 - Enlaces del menú con rutas fijas: `/`, `/autos`, `/autos/new`, `/ventas`, `/ventas/new`, `/clientes`,
   `/ofertas`, `/dashboard`.
-- La ruta `/` renderiza `index.html` pasando `autos` (últimos 6) y `ofertas` (activas, cada una con
-  `titulo`, `auto_nombre`, `descuento_pct`, `auto_id`).
+- La ruta `/` renderiza `index.html` pasando `autos` (últimos 6 modelos) y `ofertas` (descuentos activos aplanados,
+  cada uno con `titulo` = descripcion, `auto_nombre` = "marca modelo anio", `descuento_pct` = valor, `auto_id` = _id del modelo;
+  se mantienen esos nombres para que el index.html de Fernando no cambie).
 - Código y comentarios en español, simple y legible: son estudiantes y deben poder explicarlo.
 - Correr en el puerto 4000 con debug.
 
@@ -60,41 +63,71 @@ No hay login: el menú separa secciones (Catálogo, Ventas, Clientes, Ofertas, D
 ```
 app.py              # create_app(), registra blueprints, errorhandler 404 → 404.html
 database.py         # de Mateo: dbConnection() lee MONGO_URI y MONGO_DB del .env
-models/             # auto.py, cliente.py, venta.py, oferta.py (clase con to_db() como product.py del video)
+models/             # auto.py (modelos_autos), usuario.py, venta.py (clase con to_db() como product.py del video)
 routes/             # autos.py, ventas.py, clientes.py, ofertas.py, dashboard.py, main.py (Blueprints)
 templates/          # base.html, index.html, 404.html, autos/, ventas/, clientes/, ofertas/, dashboard.html
 static/             # css/styles.css, img/default-car.jpg, uploads/ (con .gitkeep)
 seed.py, consultas.py, docs/, README.md, requirements.txt, .env.example, .gitignore
 ```
 
-## Contrato de datos (no cambiar nombres sin avisar al grupo)
+## Contrato de datos (modelo final de Mateo; no cambiar nombres sin avisar al grupo)
+3 colecciones principales + `consultas`. Patrón **embebido** (unidades y descuentos dentro del modelo) y
+**referencia extendida** en `ventas` (se guarda el `_id` y además una copia de los datos clave al momento de la venta,
+para que la factura histórica no cambie si después cambia el precio, el descuento o el nombre).
 ```js
-// autos
-{ marca, modelo, anio:int, categoria: "Sedán|SUV|Camioneta|Hatchback|Deportivo", precio:float (USD),
-  kilometraje:int, descripcion, imagen: "URL | /static/uploads/x.jpg | ''", colores:[str],
-  ficha:{ combustible, transmision, cilindrada:int, potencia:int, puertas:int, pasajeros:int },
-  unidades:[{ vin, color, placa: str|null, equipamiento: "Base|Intermedio|Full", vendido: bool }] }
-// clientes
-{ nombre, ci, telefono, email, direccion, fecha_registro: datetime }
-// ventas
-{ auto_id:ObjectId, auto_nombre, vin, cliente_id:ObjectId, cliente_nombre,
-  vendedor: "Carlos Rojas|Ana Méndez|Luis Vargas", fecha: datetime, precio_final: float,
-  tipo_pago: "Contado|Plazos", plazos: { cuotas:int, monto_cuota:float, cuotas_pagadas:int } | null }
-// ofertas
-{ auto_id:ObjectId, auto_nombre, titulo, descuento_pct:int, fecha_inicio, fecha_fin, activa: bool }
+// usuarios  (clientes = rol "comprador", vendedores = rol "vendedor"; sin login ni password_hash)
+{ nombre, email, telefono, rol: "admin|vendedor|comprador", activo: bool, fecha_registro: datetime,
+  perfil_especifico: { codigo_empleado, sucursal }          // si es vendedor
+                   | { ci_nit, direccion } }                 // si es comprador
+// modelos_autos  (= los "autos" del CRUD)
+{ marca, modelo, anio:int, categoria: "Sedán|SUV|Camioneta|Hatchback|Deportivo", precio_base:float (USD),
+  descripcion,
+  especificaciones_generales: { motor, transmision, combustible, puertas:int, capacidad_pasajeros:int,
+                                cilindrada:int, potencia:int },
+  imagenes_url: [str],   // URL externa o "/static/uploads/x.jpg"; la principal es [0]; vacío → imagen por defecto
+  descuentos: [{ codigo, descripcion, tipo: "porcentaje|monto_fijo", valor:float,
+                 fecha_inicio: datetime, fecha_fin: datetime, activo: bool }],   // = ofertas (R10, R11)
+  unidades: [{ unidad_id:ObjectId, vin, numero_motor, color, kilometraje:int, ubicacion_lote,
+               estado: "disponible|reservado|vendido|mantenimiento", fecha_ingreso: datetime,
+               placa: str|null,   // null = sin placa
+               equipamiento: "Base|Intermedio|Full" }] }
+// ventas  (referencia extendida)
+{ numero_factura: "FAC-2026-00089", fecha_venta: datetime,
+  estado_venta: "pendiente_pago|completada|cancelada",
+  cliente:  { usuario_id:ObjectId, nombre, ci_nit, email },
+  vendedor: { usuario_id:ObjectId, nombre, codigo_empleado },
+  unidades_vendidas: [{ modelo_id:ObjectId, unidad_id:ObjectId, marca, modelo, anio, vin, color,
+                        precio_lista:float, descuento_aplicado: { codigo, monto_descontado:float } | null,
+                        precio_final_unidad:float }],
+  pago: { metodo: "efectivo|transferencia_bancaria|financiamiento", moneda: "USD", subtotal:float,
+          total_descuentos:float, impuestos:float, total_pagado:float,
+          plazos: { cuotas:int, monto_cuota:float, cuotas_pagadas:int } } }   // plazos solo si financiamiento
 // consultas
-{ tipo: "consulta|reclamo", cliente_nombre, auto_id:ObjectId|null, mensaje, fecha, estado: "Abierto|Cerrado" }
+{ tipo: "consulta|reclamo", cliente_nombre, modelo_id:ObjectId|null, mensaje, fecha: datetime,
+  estado: "Abierto|Cerrado" }
 ```
-Stock disponible = unidades con `vendido: false`. Al vender, actualizar la unidad con el operador posicional
-(`{"_id": auto_id, "unidades.vin": vin}` + `$set: {"unidades.$.vendido": true}`).
+Reglas de uso:
+- Precio = `precio_base`. Precio con oferta = aplicar el primer descuento con `activo: true` y la fecha de hoy
+  entre `fecha_inicio` y `fecha_fin` (porcentaje → `precio_base * (1 - valor/100)`; monto_fijo → `precio_base - valor`).
+- Imagen: al subir archivo o poner URL se guarda en `imagenes_url`. Mostrar `imagenes_url[0]` o `static/img/default-car.jpg`.
+- Colores del modelo = colores distintos de sus unidades. Kilometraje y placa son de cada unidad.
+- Stock disponible = unidades con `estado: "disponible"`. Con placa / sin placa = `placa` no nula / nula.
+- Lote (R4) = agregar N unidades con `$push: {"unidades": {"$each": [...]}}`, cada una con su `unidad_id` nuevo.
+- Venta: insertar en `ventas` con la referencia extendida y poner la unidad en vendido con el operador posicional
+  (`{"_id": modelo_id, "unidades.unidad_id": unidad_id}` + `$set: {"unidades.$.estado": "vendido"}`).
+  Hacerlo en una transacción (`client.start_session()` + `session.with_transaction(...)`) si el cluster lo permite;
+  si no, dos operaciones simples (explicar la diferencia en la presentación).
+- Financiamiento: `estado_venta` = "pendiente_pago" hasta que `cuotas_pagadas == cuotas`, entonces "completada".
+  Registrar pago de cuota = `$inc: {"pago.plazos.cuotas_pagadas": 1}`.
 
 ## consultas.py (lo escribe Mateo; cada función recibe `db` y devuelve una lista de dicts)
-- `auto_mas_vendido(db)` → [{auto_nombre, total_vendidos}] top 5
-- `ventas_por_vendedor(db)` → [{vendedor, cantidad, total_usd}]
-- `ventas_por_mes(db)` → [{mes: "2026-11", cantidad, total_usd}]
-- `resumen_stock(db)` → [{auto_nombre, categoria, disponibles, con_placa, sin_placa}]
-- `resumen_consultas(db)` → [{tipo, estado, cantidad}]
+- `auto_mas_vendido(db)` → [{auto_nombre, total_vendidos}] top 5 (ventas, `$unwind` de `unidades_vendidas`, agrupado por `modelo_id`)
+- `ventas_por_vendedor(db)` → [{vendedor, cantidad, total_usd}] (ventas, agrupado por `vendedor.usuario_id`, suma `pago.total_pagado`)
+- `ventas_por_mes(db)` → [{mes: "2026-11", cantidad, total_usd}] (ventas, agrupado por mes de `fecha_venta`)
+- `resumen_stock(db)` → [{auto_nombre, categoria, disponibles, con_placa, sin_placa}] (modelos_autos, unidades con estado "disponible")
+- `resumen_consultas(db)` → [{tipo, estado, cantidad}] (consultas)
 - `ventas_a_plazos_pendientes(db)` → [{_id, cliente_nombre, auto_nombre, cuotas, cuotas_pagadas, saldo_usd}]
+  (ventas con `pago.metodo: "financiamiento"` y `cuotas_pagadas < cuotas`; saldo = (cuotas - pagadas) * monto_cuota)
 
 ## Cómo trabajamos (MUY IMPORTANTE)
 El docente revisa el Trello y el historial de commits, así que el avance tiene que ir por fases pequeñas:
@@ -107,6 +140,9 @@ El docente revisa el Trello y el historial de commits, así que el avance tiene 
    de 1–2 líneas por tarjeta de lo que se hizo.
 5. Nunca hagas push a `main`, nunca subas `.env` y no modifiques archivos de Mateo o Fernando.
 6. Si una fase es grande, puedes proponer dividirla en 2 commits, cada uno funcionando.
+7. El autor de todos los commits es solo Daniel. No agregues "Co-Authored-By", "Generated with Claude Code"
+   ni ninguna mención a Claude o a IA en los mensajes de commit ni en los push. Los mensajes llevan solo
+   el formato "VC-xx: descripción".
 
 ## Plan de fases de Daniel (con tarjetas del Trello)
 Cada fase = 1 commit. Las fases 1–3 cubren todo lo obligatorio de la docente (prioridad: presentamos pronto).

@@ -1,0 +1,97 @@
+{# Formulario compartido para crear (editar=False) y editar (editar=True) un auto #}
+{% extends 'base.html' %}
+{% block title %}{{ 'Editar auto' if editar else 'Nuevo auto' }}{% endblock %}
+{% block content %}
+<h1 class="h2 mb-4">{{ 'Editar auto' if editar else 'Registrar nuevo auto' }}</h1>
+
+<form method="post" enctype="multipart/form-data" class="card shadow-sm">
+  <div class="card-body">
+    <h5 class="mb-3">Datos generales</h5>
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label">Marca *</label>
+        <input type="text" name="marca" class="form-control" required value="{{ auto.marca or '' }}">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Modelo *</label>
+        <input type="text" name="modelo" class="form-control" required value="{{ auto.modelo or '' }}">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Año *</label>
+        <input type="number" name="anio" class="form-control" required min="1950" max="2030" value="{{ auto.anio or '' }}">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Categoría *</label>
+        <select name="categoria" class="form-select" required>
+          <option value="">-- Elige --</option>
+          {% for c in categorias %}
+            <option value="{{ c }}" {% if auto.categoria == c %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Precio base (USD) *</label>
+        <input type="number" name="precio_base" class="form-control" required min="1" step="0.01" value="{{ auto.precio_base or '' }}">
+      </div>
+      <div class="col-12">
+        <label class="form-label">Descripción</label>
+        <textarea name="descripcion" class="form-control" rows="2">{{ auto.descripcion or '' }}</textarea>
+      </div>
+    </div>
+
+    <h5 class="mt-4 mb-3">Ficha técnica</h5>
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label">Motor</label>
+        <input type="text" name="motor" class="form-control" placeholder="2.0L 4 cilindros" value="{{ auto.motor or '' }}">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Transmisión</label>
+        <input type="text" name="transmision" class="form-control" placeholder="Automática" value="{{ auto.transmision or '' }}">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Combustible</label>
+        <input type="text" name="combustible" class="form-control" placeholder="Gasolina" value="{{ auto.combustible or '' }}">
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label">Cilindrada (cc)</label>
+        <input type="number" name="cilindrada" class="form-control" min="0" value="{{ auto.cilindrada if auto.cilindrada is not none else '' }}">
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label">Potencia (HP)</label>
+        <input type="number" name="potencia" class="form-control" min="0" value="{{ auto.potencia if auto.potencia is not none else '' }}">
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label">Puertas</label>
+        <input type="number" name="puertas" class="form-control" min="1" value="{{ auto.puertas if auto.puertas is not none else '' }}">
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label">Pasajeros</label>
+        <input type="number" name="capacidad_pasajeros" class="form-control" min="1" value="{{ auto.capacidad_pasajeros if auto.capacidad_pasajeros is not none else '' }}">
+      </div>
+    </div>
+
+    <h5 class="mt-4 mb-3">Imagen</h5>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">URL de la imagen</label>
+        <input type="text" name="imagen_url" class="form-control" placeholder="https://..." value="{{ auto.imagen_url or '' }}">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">…o sube un archivo (jpg, jpeg, png, webp)</label>
+        <input type="file" name="imagen_archivo" class="form-control" accept=".jpg,.jpeg,.png,.webp">
+      </div>
+      <div class="col-12 form-text">Si subes un archivo, se usa el archivo. Si dejas ambos vacíos, se muestra una imagen por defecto.</div>
+    </div>
+  </div>
+
+  <div class="card-footer d-flex gap-2">
+    <button type="submit" class="btn btn-success btn-lg">{{ 'Guardar cambios' if editar else 'Registrar auto' }}</button>
+    {% if editar %}
+      <a href="{{ url_for('autos.detalle', id=auto._id) }}" class="btn btn-secondary btn-lg">Cancelar</a>
+    {% else %}
+      <a href="{{ url_for('autos.lista') }}" class="btn btn-secondary btn-lg">Cancelar</a>
+    {% endif %}
+  </div>
+</form>
+{% endblock %}

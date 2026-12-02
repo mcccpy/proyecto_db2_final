@@ -17,6 +17,7 @@ def create_app():
     app = Flask(__name__)
     app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'clave-de-desarrollo')
     app.config['UPLOAD_FOLDER'] = os.path.join(app.root_path, 'static', 'uploads')
+    app.config['MAX_CONTENT_LENGTH'] = 5 * 1024 * 1024  # imágenes de hasta 5 MB
 
     # Conectamos una sola vez al arrancar. Si falla, db queda en None
     # y las páginas muestran el aviso "Sin conexión a la base de datos".

@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Catálogo de autos{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h2 mb-0">Catálogo de autos</h1>
+  <a href="{{ url_for('autos.nuevo') }}" class="btn btn-success btn-lg">+ Nuevo auto</a>
+</div>
+
+{% if autos %}
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+  {% for auto in autos %}
+  <div class="col">
+    <div class="card h-100 shadow-sm">
+      <img src="{{ auto.imagen }}" class="card-img-top auto-img" alt="{{ auto.nombre }}"
+           onerror="this.src='{{ url_for('static', filename='img/default-car.jpg') }}'">
+      <div class="card-body">
+        <span class="badge bg-secondary mb-2">{{ auto.categoria }}</span>
+        <h5 class="card-title">{{ auto.nombre }}</h5>
+        <p class="fs-4 fw-bold text-primary mb-1">$ {{ '{:,.2f}'.format(auto.precio_base) }}</p>
+        {% if auto.stock > 0 %}
+          <span class="badge bg-success">Stock: {{ auto.stock }}</span>
+        {% else %}
+          <span class="badge bg-danger">Sin stock</span>
+        {% endif %}
+      </div>
+      <div class="card-footer bg-white d-flex gap-2">
+        <a href="{{ url_for('autos.detalle', id=auto._id) }}" class="btn btn-primary flex-fill">Ver</a>
+        <a href="{{ url_for('autos.editar', id=auto._id) }}" class="btn btn-warning flex-fill">Editar</a>
+        <a href="{{ url_for('autos.eliminar', id=auto._id) }}" class="btn btn-danger flex-fill">Eliminar</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+  <div class="alert alert-info">Todavía no hay autos registrados.
+    <a href="{{ url_for('autos.nuevo') }}">Registra el primero</a>.</div>
+{% endif %}
+{% endblock %}

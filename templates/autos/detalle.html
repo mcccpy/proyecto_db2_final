@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}{{ auto.nombre }}{% endblock %}
+{% block content %}
+{% set ficha = auto.especificaciones_generales or {} %}
+<a href="{{ url_for('autos.lista') }}" class="btn btn-link px-0 mb-3">&larr; Volver al catálogo</a>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <img src="{{ auto.imagen }}" class="img-fluid rounded shadow-sm w-100 auto-img-detalle" alt="{{ auto.nombre }}"
+         onerror="this.src='{{ url_for('static', filename='img/default-car.jpg') }}'">
+  </div>
+
+  <div class="col-lg-6">
+    <span class="badge bg-secondary">{{ auto.categoria }}</span>
+    <h1 class="h2 mt-2">{{ auto.nombre }}</h1>
+    <p class="fs-3 fw-bold text-primary">$ {{ '{:,.2f}'.format(auto.precio_base) }}</p>
+    {% if auto.descripcion %}<p>{{ auto.descripcion }}</p>{% endif %}
+
+    <h5 class="mt-4">Stock</h5>
+    <div class="row text-center g-2 mb-3">
+      <div class="col"><div class="border rounded p-2"><div class="fs-4 fw-bold">{{ auto.stock }}</div>Disponibles</div></div>
+      <div class="col"><div class="border rounded p-2"><div class="fs-4 fw-bold">{{ auto.con_placa }}</div>Con placa</div></div>
+      <div class="col"><div class="border rounded p-2"><div class="fs-4 fw-bold">{{ auto.sin_placa }}</div>Sin placa</div></div>
+    </div>
+    {% if auto.colores %}<p><strong>Colores disponibles:</strong> {{ auto.colores | join(', ') }}</p>{% endif %}
+
+    <div class="d-flex gap-2 mt-4">
+      <a href="{{ url_for('autos.editar', id=auto._id) }}" class="btn btn-warning btn-lg">Editar</a>
+      <a href="{{ url_for('autos.eliminar', id=auto._id) }}" class="btn btn-danger btn-lg">Eliminar</a>
+    </div>
+  </div>
+</div>
+
+<h5 class="mt-5">Ficha técnica</h5>
+<table class="table table-striped table-bordered">
+  <tbody>
+    <tr><th class="w-25">Motor</th><td>{{ ficha.motor or '—' }}</td></tr>
+    <tr><th>Transmisión</th><td>{{ ficha.transmision or '—' }}</td></tr>
+    <tr><th>Combustible</th><td>{{ ficha.combustible or '—' }}</td></tr>
+    <tr><th>Cilindrada</th><td>{{ ficha.cilindrada ~ ' cc' if ficha.cilindrada else '—' }}</td></tr>
+    <tr><th>Potencia</th><td>{{ ficha.potencia ~ ' HP' if ficha.potencia else '—' }}</td></tr>
+    <tr><th>Puertas</th><td>{{ ficha.puertas or '—' }}</td></tr>
+    <tr><th>Pasajeros</th><td>{{ ficha.capacidad_pasajeros or '—' }}</td></tr>
+  </tbody>
+</table>
+{% endblock %}
