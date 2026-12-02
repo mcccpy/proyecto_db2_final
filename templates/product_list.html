@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Autos en stock | AutoCentro{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <p class="eyebrow">Inventario AutoCentro</p>
+  <h1>Autos en stock</h1>
+  <p>Encuentra un auto con los filtros que necesitas.</p>
+</div>
+<form class="filter-panel row g-3 align-items-end mb-4" method="get" action="{{ url_for('product_list') }}">
+  <div class="col-12 col-md-6 col-lg-3">
+    <label class="form-label" for="filterName">Nombre</label>
+    <input class="form-control" id="filterName" name="q" value="{{ filters.q }}" placeholder="Ej. Sedan">
+  </div>
+  <div class="col-12 col-md-6 col-lg-3">
+    <label class="form-label" for="filterCategory">Categoría</label>
+    <select class="form-select" id="filterCategory" name="category">
+      <option value="">Todas las categorías</option>
+      {% for category in categories %}<option value="{{ category }}" {% if filters.category == category %}selected{% endif %}>{{ category }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-6 col-lg-2">
+    <label class="form-label" for="minPrice">Precio mínimo</label>
+    <input class="form-control" id="minPrice" type="number" step="any" min="0" name="min_price" value="{{ filters.min_price }}">
+  </div>
+  <div class="col-6 col-lg-2">
+    <label class="form-label" for="maxPrice">Precio máximo</label>
+    <input class="form-control" id="maxPrice" type="number" step="any" min="0" name="max_price" value="{{ filters.max_price }}">
+  </div>
+  <div class="col-12 col-lg-2">
+    <div class="form-check mb-2"><input class="form-check-input" id="offersOnly" type="checkbox" name="offers" value="1" {% if filters.offers %}checked{% endif %}><label class="form-check-label" for="offersOnly">Solo autos en oferta</label></div>
+    <button class="btn btn-linea w-100" type="submit">Filtrar</button>
+  </div>
+</form>
+
+{% if products %}
+  <p class="results-count">{{ products|length }} autos encontrados</p>
+  <div class="row g-4">
+    {% for product in products %}
+      <div class="col-12 col-md-6 col-lg-4">
+        {% include "_product_card.html" %}
+        <div class="card-actions">
+          <a class="btn btn-outline-dark btn-sm" href="{{ url_for('product_edit', product_id=product._id|string) }}">Editar</a>
+          <a class="btn btn-outline-danger btn-sm" href="{{ url_for('product_delete', product_id=product._id|string) }}">Eliminar</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <h2>No encontramos autos con esos filtros</h2>
+    <p>Prueba con otros datos o vuelve a mostrar todo el inventario.</p>
+    <a class="btn btn-linea" href="{{ url_for('product_list') }}">Quitar filtros</a>
+  </div>
+{% endif %}
+{% endblock %}

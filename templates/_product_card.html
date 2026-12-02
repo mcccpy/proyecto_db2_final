@@ -1,0 +1,29 @@
+{% set discount = product.discount|default(0, true)|int %}
+{% set price = product.price|default(0, true)|float %}
+{% set image = product.image|default('', true) %}
+<article class="card product-card h-100">
+  <img class="card-img-top product-card-image" src="{{ image or url_for('static', filename='img/default-car.svg') }}" alt="Imagen de {{ product.name|default('auto', true) }}" onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/default-car.svg') }}';">
+  <div class="card-body d-flex flex-column">
+    <div class="d-flex align-items-start justify-content-between gap-2">
+      <div>
+        <p class="eyebrow mb-1">{{ product.category|default('Sin categoría', true) }}</p>
+        <h3 class="card-title">{{ product.name|default('Auto sin nombre', true) }}</h3>
+      </div>
+      {% if discount > 0 %}<span class="discount-badge">-{{ discount }}%</span>{% endif %}
+    </div>
+    <p class="stock-line">Stock: {{ product.stock|default(0, true) }}</p>
+    {% set description = product.description|default('', true) %}
+    <p class="card-text product-summary">{{ description[:90] }}{% if description|length > 90 %}…{% endif %}</p>
+    <div class="mt-auto">
+      <div class="price-line mb-3">
+        {% if discount > 0 %}
+          <span class="old-price">${{ "{:,.2f}".format(price) }}</span>
+          <strong class="product-price">${{ "{:,.2f}".format(price * (100 - discount) / 100) }}</strong>
+        {% else %}
+          <strong class="product-price">${{ "{:,.2f}".format(price) }}</strong>
+        {% endif %}
+      </div>
+      <a class="btn btn-asfalto" href="{{ url_for('product_detail', product_id=product._id|string) }}">Ver detalles</a>
+    </div>
+  </div>
+</article>

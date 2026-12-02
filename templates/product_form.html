@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% set title_text = 'Editar auto' if is_edit else 'Nuevo auto' %}
+{% block title %}{{ title_text }} | AutoCentro{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <p class="eyebrow">Gestión de inventario</p>
+  <h1>{{ title_text }}</h1>
+  <p>Completa los datos del vehículo. Los campos marcados son obligatorios.</p>
+</div>
+<form class="form-panel" method="post" enctype="multipart/form-data">
+  <div class="row g-3">
+    <div class="col-12 col-md-6">
+      <label class="form-label" for="name">Nombre <span class="required-mark">*</span></label>
+      <input class="form-control" id="name" name="name" required maxlength="120" value="{{ form_data.get('name', product.name|default('', true)) }}">
+    </div>
+    <div class="col-12 col-md-6">
+      <label class="form-label" for="category">Categoría <span class="required-mark">*</span></label>
+      <input class="form-control" id="category" name="category" required maxlength="80" value="{{ form_data.get('category', product.category|default('', true)) }}">
+    </div>
+    <div class="col-12">
+      <label class="form-label" for="description">Descripción</label>
+      <textarea class="form-control" id="description" name="description" rows="4" maxlength="2000">{{ form_data.get('description', product.description|default('', true)) }}</textarea>
+    </div>
+    <div class="col-12 col-md-4">
+      <label class="form-label" for="price">Precio <span class="required-mark">*</span></label>
+      <input class="form-control" id="price" type="number" name="price" min="0" step="any" required value="{{ form_data.get('price', product.price|default('', true)) }}">
+    </div>
+    <div class="col-12 col-md-4">
+      <label class="form-label" for="stock">Stock <span class="required-mark">*</span></label>
+      <input class="form-control" id="stock" type="number" name="stock" min="0" step="1" required value="{{ form_data.get('stock', product.stock|default('', true)) }}">
+    </div>
+    <div class="col-12 col-md-4">
+      <label class="form-label" for="discount">Descuento (%)</label>
+      <input class="form-control" id="discount" type="number" name="discount" min="0" max="90" step="1" value="{{ form_data.get('discount', product.discount|default(0, true)) }}">
+    </div>
+    <div class="col-12">
+      <label class="form-label" for="image_url">URL de imagen</label>
+      <input class="form-control" id="image_url" type="url" name="image_url" placeholder="https://ejemplo.com/auto.jpg" value="{{ form_data.get('image_url', '') }}">
+      <div class="form-text">{% if is_edit %}Si no seleccionas otra imagen, se conservará la actual.{% else %}Si no proporcionas una imagen, se mostrará la imagen predeterminada.{% endif %} Si eliges un archivo, tendrá prioridad sobre la URL.</div>
+    </div>
+    <div class="col-12">
+      <label class="form-label" for="image_file">Archivo de imagen</label>
+      <input class="form-control" id="image_file" type="file" name="image_file" accept=".png,.jpg,.jpeg,.webp,.gif">
+      <div class="form-text">Formatos permitidos: PNG, JPG, JPEG, WEBP y GIF. Máximo 8 MB.</div>
+    </div>
+  </div>
+  <div class="d-flex flex-wrap gap-2 mt-4">
+    <button class="btn btn-linea" type="submit">{{ 'Guardar cambios' if is_edit else 'Guardar auto' }}</button>
+    <a class="btn btn-asfalto" href="{{ url_for('product_detail', product_id=product._id|string) if is_edit else url_for('product_list') }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

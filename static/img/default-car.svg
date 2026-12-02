@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-labelledby="title description">
+  <title id="title">Imagen no disponible</title>
+  <desc id="description">Ilustración lateral de un auto sobre fondo gris claro.</desc>
+  <rect width="800" height="500" fill="#f4f5f6"/>
+  <path d="M142 302h52l54-88c14-23 39-37 66-37h163c24 0 46 11 61 29l76 96 39 15c15 6 25 21 25 37v38H124v-54c0-20 8-36 18-36Z" fill="#1f2933"/>
+  <path d="m272 211-49 80h160v-98h-69c-17 0-33 7-42 18Zm132-18v98h193l-67-82c-11-11-25-16-40-16Z" fill="#dce1e4"/>
+  <path d="M127 329h648v45H127z" fill="#1f2933"/>
+  <circle cx="264" cy="374" r="52" fill="#101519"/>
+  <circle cx="264" cy="374" r="24" fill="#f2b705"/>
+  <circle cx="617" cy="374" r="52" fill="#101519"/>
+  <circle cx="617" cy="374" r="24" fill="#f2b705"/>
+  <text x="400" y="466" fill="#1f2933" font-family="Arial, sans-serif" font-size="25" text-anchor="middle">Imagen no disponible</text>
+</svg>

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Inicio | AutoCentro{% endblock %}
+{% block content %}
+<section class="hero-panel">
+  <div class="hero-copy">
+    <p class="eyebrow">Inventario en movimiento</p>
+    <h1>Tu próximo auto está en stock</h1>
+    <p>Encuentra el vehículo que buscas y revisa las ofertas disponibles.</p>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-linea btn-lg" href="{{ url_for('product_list') }}">Ver autos en stock</a>
+      <a class="btn btn-asfalto btn-lg" href="{{ url_for('product_list', offers=1) }}">Ver ofertas</a>
+    </div>
+  </div>
+  <div class="hero-road" aria-hidden="true"><span></span><span></span><span></span></div>
+</section>
+
+<section class="content-section">
+  <div class="section-heading">
+    <div><p class="eyebrow">Ahorra en tu próxima compra</p><h2>Ofertas vigentes</h2></div>
+    <a class="text-link" href="{{ url_for('product_list', offers=1) }}">Ver todas las ofertas</a>
+  </div>
+  {% if offers %}
+    <div class="row g-4">{% for product in offers %}<div class="col-12 col-md-6 col-lg-4">{% include "_product_card.html" %}</div>{% endfor %}</div>
+  {% else %}
+    <div class="empty-state"><h3>No hay ofertas por ahora</h3><p>Vuelve pronto o revisa todos los autos disponibles.</p><a class="btn btn-asfalto" href="{{ url_for('product_list') }}">Ver autos en stock</a></div>
+  {% endif %}
+</section>
+
+<section class="content-section">
+  <div class="section-heading">
+    <div><p class="eyebrow">Novedades del inventario</p><h2>Últimos autos ingresados</h2></div>
+    <a class="text-link" href="{{ url_for('product_list') }}">Ver inventario</a>
+  </div>
+  {% if latest_products %}
+    <div class="row g-4">{% for product in latest_products %}<div class="col-12 col-md-6 col-lg-4">{% include "_product_card.html" %}</div>{% endfor %}</div>
+  {% else %}
+    <div class="empty-state"><h3>El inventario está vacío</h3><p>Agrega el primer auto para que aparezca aquí.</p><a class="btn btn-linea" href="{{ url_for('product_new') }}">Agregar un auto</a></div>
+  {% endif %}
+</section>
+{% endblock %}

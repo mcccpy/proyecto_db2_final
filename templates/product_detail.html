@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% set discount = product.discount|default(0, true)|int %}
+{% set price = product.price|default(0, true)|float %}
+{% block title %}{{ product.name|default('Detalle del auto', true) }} | AutoCentro{% endblock %}
+{% block content %}
+<div class="detail-layout">
+  <div>
+    <img class="detail-image" src="{{ product.image|default('', true) or url_for('static', filename='img/default-car.svg') }}" alt="Imagen de {{ product.name|default('auto', true) }}" onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/default-car.svg') }}';">
+  </div>
+  <section class="detail-copy">
+    <p class="eyebrow">{{ product.category|default('Sin categoría', true) }}</p>
+    <h1>{{ product.name|default('Auto sin nombre', true) }}</h1>
+    <p class="stock-line">Stock disponible: {{ product.stock|default(0, true) }}</p>
+    <p class="detail-description">{{ product.description|default('Sin descripción disponible.', true) }}</p>
+    {% if discount > 0 %}<span class="discount-badge mb-2">-{{ discount }}%</span>{% endif %}
+    <div class="price-line detail-price">
+      {% if discount > 0 %}<span class="old-price">${{ "{:,.2f}".format(price) }}</span>{% endif %}
+      <strong class="product-price">${{ "{:,.2f}".format(price * (100 - discount) / 100) }}</strong>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-4">
+      <a class="btn btn-linea" href="{{ url_for('product_edit', product_id=product._id|string) }}">Editar auto</a>
+      <a class="btn btn-outline-danger" href="{{ url_for('product_delete', product_id=product._id|string) }}">Eliminar</a>
+      <a class="btn btn-asfalto" href="{{ url_for('product_list') }}">Volver al inventario</a>
+    </div>
+  </section>
+</div>
+{% endblock %}
