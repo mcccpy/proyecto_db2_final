@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Eliminar oferta | AutoCentro{% endblock %}
+{% block content %}
+<section class="confirmation-panel">
+  <p class="eyebrow">Confirmación</p>
+  <h1>¿Eliminar esta oferta?</h1>
+  <p class="mb-1"><strong>Código:</strong> {{ oferta.codigo }}</p>
+  <p class="mb-1"><strong>Auto:</strong> {{ auto.marca }} {{ auto.modelo }} {{ auto.anio }}</p>
+  <p><strong>Descripción:</strong> {{ oferta.descripcion }}</p>
+  <p>Las ventas que ya usaron esta oferta no cambian: guardan una copia del descuento aplicado.</p>
+  <form method="post" class="d-flex flex-wrap gap-2">
+    <button type="submit" class="btn btn-danger btn-lg">Sí, eliminar</button>
+    <a href="{{ url_for('ofertas.lista') }}" class="btn btn-asfalto btn-lg">Cancelar</a>
+  </form>
+</section>
+{% endblock %}
