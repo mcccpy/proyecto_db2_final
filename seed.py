@@ -8,7 +8,7 @@ import certifi
 # Puedes definir MONGO_URI en tus variables de entorno o pegarla directamente aquí
 MONGO_URI = os.getenv(
     "MONGO_URI",
-    "mongodb+srv://<usuario>:<password>@<cluster>.mongodb.net/?retryWrites=true&w=majority"
+    "mongodb+srv://proyecto_accesos:4.HBuGwGtR44-sF@cluster0.vbiymxj.mongodb.net/proyecto_concecionaria"
 )
 
 def run_seed():
