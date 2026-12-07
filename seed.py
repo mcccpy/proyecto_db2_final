@@ -189,6 +189,9 @@ def run_seed():
                 "motor": "2.0L 4 cilindros", "cilindrada": "1987 cc", "potencia": "169 HP",
                 "transmision": "Automática CVT", "combustible": "Híbrido", "puertas": 5, "capacidad_pasajeros": 5
             },
+            "imagenes_url": [
+                "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?auto=format&fit=crop&w=800&q=80"
+            ],
             "descuentos": [{
                 "codigo": "BONO2026", "descripcion": "Bono de lanzamiento de temporada",
                 "tipo": "porcentaje", "valor": 5,
@@ -204,6 +207,9 @@ def run_seed():
                 "motor": "2.8L Turbo Diésel", "cilindrada": "2755 cc", "potencia": "201 HP",
                 "transmision": "Automática 6 vel.", "combustible": "Diésel", "puertas": 4, "capacidad_pasajeros": 5
             },
+            "imagenes_url": [
+                "https://images.unsplash.com/photo-1559416523-140ddc3d238c?auto=format&fit=crop&w=800&q=80"
+            ],
             "descuentos": [{
                 "codigo": "AGRO1500", "descripcion": "Bono directo sector productivo",
                 "tipo": "monto_fijo", "valor": 1500,
@@ -219,6 +225,9 @@ def run_seed():
                 "motor": "1.5L DualJet SHVS", "cilindrada": "1462 cc", "potencia": "102 HP",
                 "transmision": "Automática 6 vel.", "combustible": "Híbrido", "puertas": 5, "capacidad_pasajeros": 5
             },
+            "imagenes_url": [
+                "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=800&q=80"
+            ],
             "descuentos": [],
             "num_unidades": 4
         },
@@ -230,6 +239,9 @@ def run_seed():
                 "motor": "1.2L 3 cilindros", "cilindrada": "1197 cc", "potencia": "82 HP",
                 "transmision": "Manual 5 vel.", "combustible": "Gasolina", "puertas": 5, "capacidad_pasajeros": 5
             },
+            "imagenes_url": [
+                "https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=800&q=80"
+            ],
             "descuentos": [{
                 "codigo": "PRIMERAUTO", "descripcion": "Descuento especial pago al contado",
                 "tipo": "monto_fijo", "valor": 600,
@@ -245,6 +257,9 @@ def run_seed():
                 "motor": "1.6L 4 cilindros", "cilindrada": "1598 cc", "potencia": "118 HP",
                 "transmision": "Automática CVT", "combustible": "Gasolina", "puertas": 5, "capacidad_pasajeros": 5
             },
+            "imagenes_url": [
+                "https://images.unsplash.com/photo-1609521263047-f8f205293f24?auto=format&fit=crop&w=800&q=80"
+            ],
             "descuentos": [],
             "num_unidades": 3
         },
@@ -256,6 +271,9 @@ def run_seed():
                 "motor": "2.5L Turbo Diésel", "cilindrada": "2488 cc", "potencia": "188 HP",
                 "transmision": "Manual 6 vel.", "combustible": "Diésel", "puertas": 4, "capacidad_pasajeros": 5
             },
+            "imagenes_url": [
+                "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80"
+            ],
             "descuentos": [],
             "num_unidades": 3
         },
@@ -267,6 +285,9 @@ def run_seed():
                 "motor": "2.0L Smartstream", "cilindrada": "1999 cc", "potencia": "154 HP",
                 "transmision": "Automática 6 vel.", "combustible": "Gasolina", "puertas": 5, "capacidad_pasajeros": 5
             },
+            "imagenes_url": [
+                "https://images.unsplash.com/photo-1633695461487-1d75d3447c37?auto=format&fit=crop&w=800&q=80"
+            ],
             "descuentos": [{
                 "codigo": "HYUNDAI4", "descripcion": "4% de descuento por aniversario",
                 "tipo": "porcentaje", "valor": 4,
@@ -282,6 +303,9 @@ def run_seed():
                 "motor": "2.0L MPI", "cilindrada": "1999 cc", "potencia": "154 HP",
                 "transmision": "Automática 6 vel.", "combustible": "Gasolina", "puertas": 5, "capacidad_pasajeros": 5
             },
+            "imagenes_url": [
+                "https://images.unsplash.com/photo-1619767886558-efdc259cde1a?auto=format&fit=crop&w=800&q=80"
+            ],
             "descuentos": [],
             "num_unidades": 4
         },
@@ -293,6 +317,9 @@ def run_seed():
                 "motor": "1.2L Turbo", "cilindrada": "1199 cc", "potencia": "130 HP",
                 "transmision": "Automática 6 vel.", "combustible": "Gasolina", "puertas": 5, "capacidad_pasajeros": 5
             },
+            "imagenes_url": [
+                "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=800&q=80"
+            ],
             "descuentos": [{
                 "codigo": "TURBO800", "descripcion": "Bono directo de fábrica",
                 "tipo": "monto_fijo", "valor": 800,
@@ -308,6 +335,9 @@ def run_seed():
                 "motor": "2.4L MIVEC Diésel", "cilindrada": "2442 cc", "potencia": "181 HP",
                 "transmision": "Automática 6 vel.", "combustible": "Diésel", "puertas": 4, "capacidad_pasajeros": 5
             },
+            "imagenes_url": [
+                "https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=800&q=80"
+            ],
             "descuentos": [],
             "num_unidades": 3
         }
@@ -353,7 +383,7 @@ def run_seed():
             "descripcion": item["descripcion"],
             "precio_base": item["precio_base"],
             "especificaciones_generales": item["especificaciones_generales"],
-            "imagenes_url": [],
+            "imagenes_url": item["imagenes_url"],
             "descuentos": item["descuentos"],
             "unidades": unidades
         })

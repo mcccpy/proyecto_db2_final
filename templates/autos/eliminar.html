@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Eliminar {{ auto.nombre }} | AutoCentro{% endblock %}
+{% block content %}
+<section class="confirmation-panel">
+  <p class="eyebrow">Confirmación</p>
+  <h1>¿Eliminar este auto?</h1>
+  <div class="d-flex gap-3 align-items-center my-3">
+    <img src="{{ auto.imagen }}" class="rounded border" style="width: 160px; aspect-ratio: 16/10; object-fit: cover;" alt="{{ auto.nombre }}"
+         onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/default-car.svg') }}';">
+    <div>
+      <h3 class="mb-1">{{ auto.nombre }}</h3>
+      <p class="mb-0">{{ auto.categoria }} · $ {{ '{:,.2f}'.format(auto.precio_base) }} · {{ auto.stock }} unidad(es) disponibles</p>
+    </div>
+  </div>
+  <p>Se borrará el modelo junto con sus unidades y ofertas. <strong>Esta acción no se puede deshacer.</strong>
+     Las ventas ya registradas no se pierden, porque guardan una copia de los datos del auto.</p>
+  <form method="post" class="d-flex flex-wrap gap-2">
+    <button type="submit" class="btn btn-danger btn-lg">Sí, eliminar</button>
+    <a href="{{ url_for('autos.detalle', id=auto._id) }}" class="btn btn-asfalto btn-lg">Cancelar</a>
+  </form>
+</section>
+{% endblock %}

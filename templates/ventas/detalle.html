@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Venta {{ venta.numero_factura }} | AutoCentro{% endblock %}
+{% block content %}
+{% set pago = venta.pago %}
+<a href="{{ url_for('ventas.lista') }}" class="text-link d-inline-block mb-3">&larr; Volver a ventas</a>
+
+<div class="card product-card mb-4">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+    <h1 class="h2 mb-0">Factura {{ venta.numero_factura }}</h1>
+    <span class="badge fs-6 bg-{{ 'success' if venta.estado_venta == 'completada' else 'warning text-dark' }}">{{ venta.estado_venta }}</span>
+  </div>
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-4"><strong>Fecha:</strong> {{ venta.fecha_venta.strftime('%d/%m/%Y %H:%M') }}</div>
+      <div class="col-md-4"><strong>Cliente:</strong>
+        <a href="{{ url_for('clientes.detalle', id=venta.cliente.usuario_id) }}">{{ venta.cliente.nombre }}</a>
+        (CI {{ venta.cliente.ci_nit or '—' }})</div>
+      <div class="col-md-4"><strong>Vendedor:</strong> {{ venta.vendedor.nombre }} ({{ venta.vendedor.codigo_empleado or '—' }})</div>
+    </div>
+
+    <table class="table mt-4">
+      <thead class="table-light"><tr><th>Auto</th><th>VIN</th><th>Color</th><th class="text-end">Precio lista</th><th class="text-end">Descuento</th><th class="text-end">Precio final</th></tr></thead>
+      <tbody>
+        {% for u in venta.unidades_vendidas %}
+        <tr>
+          <td><a href="/autos/{{ u.modelo_id }}">{{ u.marca }} {{ u.modelo }} {{ u.anio }}</a></td>
+          <td><code>{{ u.vin }}</code></td><td>{{ u.color }}</td>
+          <td class="text-end">$ {{ '{:,.2f}'.format(u.precio_lista) }}</td>
+          <td class="text-end">{% if u.descuento_aplicado %}{{ u.descuento_aplicado.codigo }}: -$ {{ '{:,.2f}'.format(u.descuento_aplicado.monto_descontado) }}{% else %}—{% endif %}</td>
+          <td class="text-end">$ {{ '{:,.2f}'.format(u.precio_final_unidad) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr><th colspan="5" class="text-end">Total ({{ metodos.get(pago.metodo, pago.metodo) }})</th>
+            <th class="text-end fs-5">$ {{ '{:,.2f}'.format(pago.total_pagado) }}</th></tr>
+      </tfoot>
+    </table>
+  </div>
+</div>
+
+{# R13: seguimiento de la venta a plazos #}
+{% if pago.plazos %}
+{% set p = pago.plazos %}
+{% set pendientes = p.cuotas - p.cuotas_pagadas %}
+<div class="card product-card">
+  <div class="card-header bg-white"><h2 class="h3 mb-0">Plan de pagos</h2></div>
+  <div class="card-body">
+    <div class="row text-center g-2 mb-3">
+      <div class="col"><div class="stat-box"><div class="stat-num">{{ p.cuotas }}</div>Cuotas</div></div>
+      <div class="col"><div class="stat-box"><div class="stat-num text-success">{{ p.cuotas_pagadas }}</div>Pagadas</div></div>
+      <div class="col"><div class="stat-box"><div class="stat-num text-danger">{{ pendientes }}</div>Pendientes</div></div>
+      <div class="col"><div class="stat-box"><div class="stat-num">$ {{ '{:,.2f}'.format(p.monto_cuota) }}</div>Por cuota</div></div>
+      <div class="col"><div class="stat-box"><div class="stat-num">$ {{ '{:,.2f}'.format(pendientes * p.monto_cuota) }}</div>Saldo</div></div>
+    </div>
+    <div class="progress mb-3" style="height: 24px;">
+      <div class="progress-bar bg-success" style="width: {{ (100 * p.cuotas_pagadas / p.cuotas) | round }}%">
+        {{ (100 * p.cuotas_pagadas / p.cuotas) | round | int }}%</div>
+    </div>
+    {% if pendientes > 0 %}
+      <form method="post" action="{{ url_for('ventas.pagar_cuota', id=venta._id) }}">
+        <button type="submit" class="btn btn-linea btn-lg">Registrar pago de cuota ({{ p.cuotas_pagadas + 1 }} de {{ p.cuotas }})</button>
+      </form>
+    {% else %}
+      <div class="alert alert-success mb-0">Todas las cuotas están pagadas.</div>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

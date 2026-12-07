@@ -1,0 +1,10 @@
+venv/
+__pycache__/
+*.pyc
+.env
+static/uploads/*
+!static/uploads/.gitkeep
+
+# Configuración local de Claude Code (no se sube al repo)
+CLAUDE.md
+.claude/

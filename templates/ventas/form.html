@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Nueva venta | AutoCentro{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <p class="eyebrow">Ventas</p>
+  <h1>Registrar venta</h1>
+</div>
+
+{% if not unidades %}
+  <div class="alert alert-warning">No hay unidades disponibles para vender. <a href="/autos">Registra un lote</a> en el detalle de un auto.</div>
+{% endif %}
+{% if not vendedores %}
+  <div class="alert alert-warning">No hay vendedores registrados. <a href="{{ url_for('clientes.nuevo', rol='vendedor') }}">Registra uno</a>.</div>
+{% endif %}
+
+<form method="post" class="form-panel">
+  <div>
+    <h3 class="h4 mb-3">1. Unidad que se vende</h3>
+    <select name="unidad" class="form-select mb-4" required>
+      <option value="">-- Elige una unidad disponible --</option>
+      {% for u in unidades %}
+        <option value="{{ u.valor }}" {% if form.unidad == u.valor %}selected{% endif %}>{{ u.texto }}</option>
+      {% endfor %}
+    </select>
+
+    <h3 class="h4 mb-3">2. Cliente</h3>
+    <select name="cliente_id" id="cliente_id" class="form-select mb-3" required>
+      <option value="">-- Elige un cliente --</option>
+      <option value="nuevo" {% if form.cliente_id == 'nuevo' or not clientes %}selected{% endif %}>+ Registrar cliente nuevo</option>
+      {% for c in clientes %}
+        <option value="{{ c._id }}" {% if form.cliente_id == c._id|string %}selected{% endif %}>
+          {{ c.nombre }} (CI {{ (c.perfil_especifico or {}).ci_nit or '—' }})</option>
+      {% endfor %}
+    </select>
+    {# Campos del cliente nuevo (R6): se muestran solo si se elige "Registrar cliente nuevo" #}
+    <div id="cliente-nuevo" class="row g-3 mb-4 border rounded p-2 mx-0 bg-light">
+      <div class="col-md-6"><label class="form-label">Nombre *</label>
+        <input type="text" name="cliente_nombre" class="form-control" value="{{ form.cliente_nombre or '' }}"></div>
+      <div class="col-md-6"><label class="form-label">CI / NIT *</label>
+        <input type="text" name="cliente_ci_nit" class="form-control" value="{{ form.cliente_ci_nit or '' }}"></div>
+      <div class="col-md-4"><label class="form-label">Teléfono</label>
+        <input type="text" name="cliente_telefono" class="form-control" value="{{ form.cliente_telefono or '' }}"></div>
+      <div class="col-md-4"><label class="form-label">Email</label>
+        <input type="email" name="cliente_email" class="form-control" value="{{ form.cliente_email or '' }}"></div>
+      <div class="col-md-4"><label class="form-label">Dirección</label>
+        <input type="text" name="cliente_direccion" class="form-control" value="{{ form.cliente_direccion or '' }}"></div>
+    </div>
+
+    <h3 class="h4 mb-3">3. Vendedor y forma de pago</h3>
+    <div class="row g-3">
+      <div class="col-md-5">
+        <label class="form-label">Vendedor *</label>
+        <select name="vendedor_id" class="form-select" required>
+          <option value="">-- Elige --</option>
+          {% for v in vendedores %}
+            <option value="{{ v._id }}" {% if form.vendedor_id == v._id|string %}selected{% endif %}>{{ v.nombre }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Forma de pago *</label>
+        <select name="metodo" id="metodo" class="form-select" required>
+          <option value="">-- Elige --</option>
+          {% for valor, texto in metodos.items() %}
+            <option value="{{ valor }}" {% if form.metodo == valor %}selected{% endif %}>{{ texto }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3" id="campo-cuotas">
+        <label class="form-label">Número de cuotas *</label>
+        <input type="number" name="cuotas" class="form-control" min="2" max="60" value="{{ form.cuotas or 12 }}">
+      </div>
+    </div>
+  </div>
+  <div class="d-flex flex-wrap gap-2 mt-4">
+    <button type="submit" class="btn btn-linea btn-lg">Registrar venta</button>
+    <a href="{{ url_for('ventas.lista') }}" class="btn btn-asfalto btn-lg">Cancelar</a>
+  </div>
+</form>
+
+<script>
+  // Muestra los campos del cliente nuevo y de cuotas solo cuando hacen falta
+  function actualizarCampos() {
+    document.getElementById('cliente-nuevo').style.display =
+      document.getElementById('cliente_id').value === 'nuevo' ? '' : 'none';
+    document.getElementById('campo-cuotas').style.display =
+      document.getElementById('metodo').value === 'financiamiento' ? '' : 'none';
+  }
+  document.getElementById('cliente_id').addEventListener('change', actualizarCampos);
+  document.getElementById('metodo').addEventListener('change', actualizarCampos);
+  actualizarCampos();
+</script>
+{% endblock %}
