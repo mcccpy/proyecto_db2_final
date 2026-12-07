@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Reportes de ventas | AutoCentro{% endblock %}
+{% block content %}
+<div class="page-heading reportes-heading">
+  <p class="eyebrow">Estadísticas AutoCentro</p>
+  <h1>Reportes de ventas</h1>
+</div>
+
+{% set monto_maximo = datos_reportes.ventas_por_categoria | map(attribute='monto_generado') | max %}
+<section class="reportes-panel" aria-label="Resumen de ventas por categoría">
+  <div class="reportes-grafico">
+    <div class="reportes-grafico-cabecera">
+      <div>
+        <h2 class="reportes-titulo-grafico">Ventas por categoría</h2>
+        <p class="reportes-descripcion">Ingresos generados y unidades vendidas</p>
+      </div>
+    </div>
+
+    <div class="reportes-barras" role="list" aria-label="Ventas por categoría de vehículo">
+      {% for categoria in datos_reportes.ventas_por_categoria %}
+      {% set porcentaje = 100 * categoria.monto_generado / monto_maximo %}
+      <div class="reportes-fila" role="listitem">
+        <div class="reportes-categoria">
+          <span class="reportes-categoria-nombre">{{ categoria.categoria }}</span>
+          <span class="reportes-categoria-monto">$ {{ '{:,.0f}'.format(categoria.monto_generado) }}</span>
+        </div>
+        <div class="reportes-pista">
+          <div
+            class="reportes-barra"
+            role="progressbar"
+            aria-label="Ingresos por {{ categoria.categoria }}"
+            aria-valuemin="0"
+            aria-valuemax="{{ monto_maximo }}"
+            aria-valuenow="{{ categoria.monto_generado }}"
+            style="width: {{ porcentaje }}%">
+          </div>
+        </div>
+        <span class="reportes-cantidad">{{ categoria.cantidad_vendida }} autos</span>
+      </div>
+      {% endfor %}
+    </div>
+
+    <button class="btn btn-asfalto reportes-boton" type="button">Guardar</button>
+  </div>
+
+  <aside class="reportes-lateral" aria-label="Acciones y total generado">
+    <button class="btn btn-linea reportes-boton reportes-actualizar" type="button">Actualizar</button>
+    <div class="reportes-total">
+      <span class="reportes-total-etiqueta">Total generado</span>
+      <strong class="reportes-total-valor">$ {{ '{:,.0f}'.format(datos_reportes.total_generado) }}</strong>
+    </div>
+  </aside>
+</section>
+{% endblock %}

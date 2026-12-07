@@ -134,3 +134,59 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .table-panel .table { border: 0; }
 .stat-box { padding: .6rem; background: #fff; border: 1px solid var(--gris); border-radius: 6px; color: #52606a; font-weight: 600; }
 .stat-num { color: var(--asfalto); font-family: "Barlow Condensed", sans-serif; font-size: 1.9rem; font-weight: 800; line-height: 1.1; }
+
+/* Reportes: maqueta visual con datos simulados */
+.reportes-heading { margin-top: .5rem; }
+.reportes-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(240px, 1fr);
+  gap: clamp(1.5rem, 4vw, 3rem);
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+.reportes-grafico { min-width: 0; }
+.reportes-grafico-cabecera { margin-bottom: 1.75rem; }
+.reportes-titulo-grafico { margin: 0; color: #181c23; font: 700 1.35rem "Barlow", sans-serif; }
+.reportes-descripcion { margin: .35rem 0 0; color: #68737b; font-size: .9rem; }
+.reportes-barras { display: grid; gap: 1.35rem; }
+.reportes-fila {
+  display: grid;
+  grid-template-columns: minmax(105px, .75fr) minmax(80px, 2fr) minmax(70px, auto);
+  align-items: center;
+  gap: 1rem;
+}
+.reportes-categoria { display: grid; gap: .15rem; }
+.reportes-categoria-nombre { color: #181c23; font-weight: 700; }
+.reportes-categoria-monto { color: #68737b; font-size: .82rem; }
+.reportes-pista { height: 14px; overflow: hidden; background: #f1f5f9; border-radius: 9999px; }
+.reportes-barra { height: 100%; min-width: 6px; background: #f5b800; border-radius: 0 9999px 9999px 0; }
+.reportes-cantidad { color: #52606a; font-size: .9rem; font-weight: 600; text-align: right; white-space: nowrap; }
+.reportes-boton { min-width: 112px; padding: .65rem 1.15rem; }
+.reportes-grafico > .reportes-boton { margin-top: 2rem; }
+.reportes-lateral { display: flex; min-width: 0; flex-direction: column; justify-content: space-between; align-items: flex-end; gap: 2rem; }
+.reportes-actualizar { background: #f5b800; border-color: #f5b800; color: #181c23; }
+.reportes-actualizar:hover { background: #d9a400; border-color: #d9a400; color: #181c23; }
+.reportes-total {
+  display: grid;
+  width: 100%;
+  gap: .35rem;
+  padding: 1.25rem 1.5rem;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 9999px;
+}
+.reportes-total-etiqueta { color: #68737b; font-size: .9rem; font-weight: 600; }
+.reportes-total-valor { color: #181c23; font-family: "Barlow Condensed", sans-serif; font-size: clamp(1.8rem, 3vw, 2.5rem); font-weight: 800; line-height: 1; }
+
+@media (max-width: 767.98px) {
+  .reportes-panel { grid-template-columns: 1fr; }
+  .reportes-lateral { align-items: stretch; }
+  .reportes-total { border-radius: 16px; }
+}
+
+@media (max-width: 480px) {
+  .reportes-fila { grid-template-columns: minmax(82px, .8fr) minmax(42px, 1fr) auto; gap: .55rem; }
+  .reportes-cantidad { font-size: .78rem; }
+}
