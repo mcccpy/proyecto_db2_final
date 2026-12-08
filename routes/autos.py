@@ -88,9 +88,15 @@ def lista():
         consulta['precio_base'] = rango
 
     autos = [preparar_para_vista(a) for a in coleccion().find(consulta).sort('marca', 1)]
-    hay_filtros = any(filtros.values())
+
+    # HU-01: los autos que más días llevan en stock primero; los que no tienen unidades, al final
+    orden = request.args.get('orden', '').strip()
+    if orden == 'antiguos':
+        autos.sort(key=lambda a: (a['dias_en_stock'] is None, -(a['dias_en_stock'] or 0)))
+
+    hay_filtros = any(filtros.values()) or bool(orden)
     return render_template('autos/lista.html', autos=autos, filtros=filtros,
-                           categorias=CATEGORIAS, hay_filtros=hay_filtros)
+                           categorias=CATEGORIAS, hay_filtros=hay_filtros, orden=orden)
 
 
 # ---------- NUEVO ----------
