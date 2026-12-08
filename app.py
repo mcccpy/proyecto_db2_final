@@ -9,6 +9,7 @@ from routes.clientes import clientes_bp
 from routes.ventas import ventas_bp
 from routes.ofertas import ofertas_bp
 from routes.dashboard import dashboard_bp
+from routes.reportes import reportes_bp
 
 load_dotenv()
 
@@ -30,6 +31,7 @@ def create_app():
     app.register_blueprint(ventas_bp)
     app.register_blueprint(ofertas_bp)
     app.register_blueprint(dashboard_bp)
+    app.register_blueprint(reportes_bp)
 
     # Páginas de error con el diseño de Fernando (error.html recibe el código)
     @app.errorhandler(404)

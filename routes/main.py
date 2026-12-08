@@ -29,18 +29,3 @@ def inicio():
                     'auto': a,   # el auto completo, para dibujar su tarjeta
                 })
     return render_template('index.html', conectado=conectado, autos=autos, ofertas=ofertas)
-
-
-@main_bp.route('/reportes')
-def reportes():
-    # Datos simulados para maquetar la vista; no se consultan colecciones.
-    datos_reportes = {
-        'total_generado': 485000,
-        'ventas_por_categoria': [
-            {'categoria': 'SUV', 'monto_generado': 210000, 'cantidad_vendida': 7},
-            {'categoria': 'Camioneta', 'monto_generado': 150000, 'cantidad_vendida': 4},
-            {'categoria': 'Sedán', 'monto_generado': 90000, 'cantidad_vendida': 5},
-            {'categoria': 'Compacto', 'monto_generado': 35000, 'cantidad_vendida': 2},
-        ],
-    }
-    return render_template('reportes.html', datos_reportes=datos_reportes)

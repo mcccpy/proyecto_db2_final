@@ -1,46 +1,229 @@
-def auto_mas_vendido(db) -> list[dict]:
-    """
-    Top 5 modelos más vendidos.
-    Retorna: [{auto_nombre, total_vendidos}]
-    """
+from datetime import datetime, timezone
+
+
+def ranking_modelos_completo(db) -> list[dict]:
+    """Devuelve todos los modelos vendidos, ordenados por unidades y monto."""
     pipeline = [
-        # $match: Filtra solo las ventas válidas (descarta ventas canceladas)
-        {
-            "$match": {
-                "estado_venta": {"$ne": "cancelada"}
-            }
-        },
-        # $unwind: Descompone el array embebido 'unidades_vendidas' para procesar cada auto individualmente
-        {
-            "$unwind": "$unidades_vendidas"
-        },
-        # $group: Agrupa por marca y modelo concatenados, sumando 1 por cada unidad vendida
+        {"$match": {"estado_venta": {"$ne": "cancelada"}}},
+        {"$unwind": "$unidades_vendidas"},
         {
             "$group": {
                 "_id": {
                     "$concat": ["$unidades_vendidas.marca", " ", "$unidades_vendidas.modelo"]
                 },
-                "total_vendidos": {"$sum": 1}
+                "total_vendidos": {"$sum": 1},
+                "total_usd": {
+                    "$sum": {
+                        "$ifNull": [
+                            "$unidades_vendidas.precio_final_unidad",
+                            "$unidades_vendidas.precio_lista"
+                        ]
+                    }
+                }
             }
         },
-        # $sort: Ordena de mayor a menor cantidad de unidades vendidas
-        {
-            "$sort": {"total_vendidos": -1}
-        },
-        # $limit: Conserva únicamente los primeros 5 resultados (Top 5)
-        {
-            "$limit": 5
-        },
-        # $project: Renombra '_id' a 'auto_nombre' y oculta el campo '_id' original
+        {"$sort": {"total_vendidos": -1, "total_usd": -1, "_id": 1}},
         {
             "$project": {
                 "_id": 0,
                 "auto_nombre": "$_id",
-                "total_vendidos": 1
+                "total_vendidos": 1,
+                "total_usd": {"$round": ["$total_usd", 2]}
             }
         }
     ]
     return list(db["ventas"].aggregate(pipeline))
+
+
+def auto_mas_vendido(db) -> list[dict]:
+    """Mantiene el Top 5 usado por el Dashboard."""
+    return ranking_modelos_completo(db)[:5]
+
+
+def ventas_por_categoria(db) -> list[dict]:
+    """Agrupa unidades vendidas por categoría, unidades y monto total."""
+    pipeline = [
+        {"$match": {"estado_venta": {"$ne": "cancelada"}}},
+        {"$unwind": "$unidades_vendidas"},
+        {
+            "$lookup": {
+                "from": "modelos_autos",
+                "localField": "unidades_vendidas.modelo_id",
+                "foreignField": "_id",
+                "as": "modelo_actual"
+            }
+        },
+        {
+            "$addFields": {
+                "categoria_venta": {
+                    "$ifNull": [
+                        {"$arrayElemAt": ["$modelo_actual.categoria", 0]},
+                        "Sin categoría"
+                    ]
+                }
+            }
+        },
+        {
+            "$group": {
+                "_id": "$categoria_venta",
+                "cantidad_vendidos": {"$sum": 1},
+                "total_usd": {
+                    "$sum": {
+                        "$ifNull": [
+                            "$unidades_vendidas.precio_final_unidad",
+                            "$unidades_vendidas.precio_lista"
+                        ]
+                    }
+                }
+            }
+        },
+        {"$sort": {"total_usd": -1, "_id": 1}},
+        {
+            "$project": {
+                "_id": 0,
+                "categoria": "$_id",
+                "cantidad_vendidos": 1,
+                "total_usd": {"$round": ["$total_usd", 2]}
+            }
+        }
+    ]
+    return list(db["ventas"].aggregate(pipeline))
+
+
+def obtener_kpis_dashboard(
+    db,
+    ventas_por_mes_actual=None,
+    resumen_stock_actual=None
+) -> dict:
+    """Consolida los cinco indicadores mostrados en el Dashboard."""
+    ventas_por_mes_actual = (
+        ventas_por_mes_actual
+        if ventas_por_mes_actual is not None
+        else ventas_por_mes(db)
+    )
+    resumen_stock_actual = (
+        resumen_stock_actual
+        if resumen_stock_actual is not None
+        else resumen_stock(db)
+    )
+    plazos_pendientes = ventas_a_plazos_pendientes(db)
+    resumen_consultas_actual = resumen_consultas(db)
+
+    return {
+        "ventas": sum(mes["cantidad"] for mes in ventas_por_mes_actual),
+        "total_vendido": round(
+            sum(mes["total_usd"] for mes in ventas_por_mes_actual),
+            2
+        ),
+        "unidades_en_stock": sum(
+            modelo["disponibles"] for modelo in resumen_stock_actual
+        ),
+        "saldo_por_cobrar": round(
+            sum(venta["saldo_usd"] for venta in plazos_pendientes),
+            2
+        ),
+        "reclamos_abiertos": sum(
+            consulta["cantidad"]
+            for consulta in resumen_consultas_actual
+            if consulta["tipo"] == "reclamo" and consulta["estado"] == "Abierto"
+        ),
+    }
+
+
+def _agregar_puestos(datos_actuales, datos_anteriores, campo_nombre):
+    """Añade puestos base uno y los puestos equivalentes del snapshot anterior."""
+    puestos_anteriores = {
+        dato[campo_nombre]: dato["puesto_actual"]
+        for dato in datos_anteriores
+    }
+
+    for puesto, dato_actual in enumerate(datos_actuales, start=1):
+        dato_actual["puesto_actual"] = puesto
+        dato_actual["puesto_anterior"] = puestos_anteriores.get(
+            dato_actual[campo_nombre]
+        )
+
+    return datos_actuales
+
+
+def obtener_datos_grafico(reporte, tipo_grafico):
+    """Busca los datos de un gráfico en un snapshot, o devuelve una lista vacía."""
+    if not reporte:
+        return []
+
+    for grafico in reporte.get("graficos", []):
+        if grafico.get("tipo") == tipo_grafico:
+            return grafico.get("datos", [])
+
+    return []
+
+
+def construir_reporte(db, reporte_anterior=None, fecha_creacion=None) -> dict:
+    """Construye métricas actuales y los gráficos normalizados del reporte."""
+    categorias = ventas_por_categoria(db)
+    ranking_modelos = ranking_modelos_completo(db)
+    datos_por_vendedor = ventas_por_vendedor(db)
+    datos_por_mes = ventas_por_mes(db)
+    datos_stock = resumen_stock(db)
+
+    categorias = _agregar_puestos(
+        categorias,
+        obtener_datos_grafico(reporte_anterior, "ventas_por_categoria"),
+        "categoria"
+    )
+    ranking_modelos = _agregar_puestos(
+        ranking_modelos,
+        obtener_datos_grafico(reporte_anterior, "ranking_modelos"),
+        "auto_nombre"
+    )
+
+    return {
+        "fecha_creacion": fecha_creacion or datetime.now(timezone.utc),
+        **obtener_kpis_dashboard(
+            db,
+            ventas_por_mes_actual=datos_por_mes,
+            resumen_stock_actual=datos_stock
+        ),
+        "graficos": [
+            {"tipo": "ventas_por_categoria", "datos": categorias},
+            {"tipo": "ranking_modelos", "datos": ranking_modelos},
+            {"tipo": "ventas_por_vendedor", "datos": datos_por_vendedor},
+            {"tipo": "ventas_por_mes", "datos": datos_por_mes},
+            {"tipo": "resumen_stock", "datos": datos_stock},
+        ],
+    }
+
+
+def guardar_reporte(db, report_id=None, fecha_creacion=None) -> dict:
+    """Guarda un snapshot nuevo o reemplaza uno cuando se recibe su identificador."""
+    coleccion_reportes = db["reportes"]
+    filtro_reporte_anterior = (
+        {"_id": {"$ne": report_id}}
+        if report_id is not None
+        else {}
+    )
+    reporte_anterior = coleccion_reportes.find_one(
+        filtro_reporte_anterior,
+        sort=[("fecha_creacion", -1)]
+    )
+    nuevo_reporte = construir_reporte(
+        db,
+        reporte_anterior=reporte_anterior,
+        fecha_creacion=fecha_creacion
+    )
+
+    if report_id is None:
+        resultado = coleccion_reportes.insert_one(nuevo_reporte)
+        nuevo_reporte["_id"] = resultado.inserted_id
+    else:
+        nuevo_reporte["_id"] = report_id
+        coleccion_reportes.replace_one(
+            {"_id": report_id},
+            nuevo_reporte,
+            upsert=True
+        )
+
+    return nuevo_reporte
 
 
 def ventas_por_vendedor(db) -> list[dict]:
