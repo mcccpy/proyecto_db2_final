@@ -5,7 +5,7 @@ diccionario que se guarda en MongoDB. Las unidades y los descuentos van embebido
 en el mismo documento (unidades → lotes y ventas, descuentos → ofertas).
 """
 
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 
 CATEGORIAS = ["Sedán", "SUV", "Camioneta", "Hatchback", "Deportivo"]
 IMAGEN_POR_DEFECTO = "/static/img/default-car.svg"
@@ -113,12 +113,30 @@ def preparar_para_vista(auto):
     auto['monto_descuento'] = monto
     auto['precio_final'] = auto.get('precio_base', 0) - monto
     auto['descuento_pct'] = round(100 * monto / auto['precio_base']) if monto else 0
+
+    # HU-02: fecha en que se registró el modelo. El _id de MongoDB ya lleva la fecha de creación.
+    if hasattr(auto.get('_id'), 'generation_time'):
+        auto['fecha_registro'] = a_hora_local(auto['_id'].generation_time.replace(tzinfo=None))
+    else:
+        auto['fecha_registro'] = None
+
+    # Fechas de ingreso de las unidades disponibles (se guardan al registrar el lote)
+    ingresos = [u['fecha_ingreso'] for u in disponibles if u.get('fecha_ingreso')]
+    auto['ultimo_ingreso'] = a_hora_local(max(ingresos)) if ingresos else None
+
+    # HU-01: días que lleva en stock la unidad disponible más antigua
+    auto['dias_en_stock'] = (ahora_utc() - min(ingresos)).days if ingresos else None
     return auto
 
 
 def ahora_utc():
     """Fecha y hora actual en UTC (MongoDB guarda las fechas en UTC)."""
     return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+def a_hora_local(fecha):
+    """Convierte una fecha UTC (sin zona) a hora de Bolivia (UTC-4)."""
+    return fecha - timedelta(hours=4) if fecha else None
 
 
 def estado_descuento(descuento, hoy=None):

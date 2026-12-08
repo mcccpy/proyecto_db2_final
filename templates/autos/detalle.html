@@ -37,6 +37,14 @@
     </div>
     {% if auto.colores %}<p class="stock-line">Colores disponibles: {{ auto.colores | join(', ') }}</p>{% endif %}
 
+    {# HU-02: fecha en que se registró el auto y cuándo ingresaron sus unidades #}
+    <p class="stock-line mb-1"><strong>Registrado el:</strong>
+      {{ auto.fecha_registro.strftime('%d/%m/%Y %H:%M') if auto.fecha_registro else '—' }}</p>
+    <p class="stock-line mb-1"><strong>Último ingreso de unidades:</strong>
+      {{ auto.ultimo_ingreso.strftime('%d/%m/%Y %H:%M') if auto.ultimo_ingreso else 'Sin unidades ingresadas' }}</p>
+    <p class="stock-line"><strong>Días en stock:</strong>
+      {{ auto.dias_en_stock if auto.dias_en_stock is not none else '—' }}</p>
+
     <div class="d-flex flex-wrap gap-2 mt-4">
       <a href="{{ url_for('autos.editar', id=auto._id) }}" class="btn btn-linea">Editar auto</a>
       <a href="{{ url_for('autos.eliminar', id=auto._id) }}" class="btn btn-outline-danger">Eliminar</a>

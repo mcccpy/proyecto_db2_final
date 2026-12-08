@@ -18,6 +18,10 @@
       {% if auto.stock > 0 %}Stock: {{ auto.stock }}{% else %}<span class="text-danger">Sin stock</span>{% endif %}
       {% if auto.colores %}· {{ auto.colores | join(', ') }}{% endif %}
     </p>
+    {# HU-01: días que lleva en stock la unidad disponible más antigua #}
+    {% if auto.dias_en_stock is not none %}
+      <p class="stock-line">{{ auto.dias_en_stock }} día(s) en stock</p>
+    {% endif %}
     {% set descripcion = auto.descripcion or '' %}
     <p class="card-text product-summary">{{ descripcion[:90] }}{% if descripcion | length > 90 %}…{% endif %}</p>
     <div class="mt-auto">
