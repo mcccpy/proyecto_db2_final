@@ -1,6 +1,7 @@
 from flask import Blueprint, render_template, current_app
 
 from models.auto import preparar_para_vista
+from resumen_stock import resumen_inventario
 
 main_bp = Blueprint('main', __name__)
 
@@ -11,7 +12,11 @@ def inicio():
     conectado = db is not None
     autos = []
     ofertas = []
+    resumen = None   # HU-04: sin conexión no hay resumen y el inicio igual se muestra
     if conectado:
+        # HU-04: modelos, unidades disponibles y vendidas (una agregación en resumen_stock.py)
+        resumen = resumen_inventario(db)
+
         # Últimos 6 autos registrados (el _id de MongoDB guarda la fecha de creación)
         autos = [preparar_para_vista(a) for a in db['modelos_autos'].find().sort('_id', -1).limit(6)]
 
@@ -28,4 +33,5 @@ def inicio():
                     'precio_final': a['precio_final'],
                     'auto': a,   # el auto completo, para dibujar su tarjeta
                 })
-    return render_template('index.html', conectado=conectado, autos=autos, ofertas=ofertas)
+    return render_template('index.html', conectado=conectado, autos=autos, ofertas=ofertas,
+                           resumen=resumen)
