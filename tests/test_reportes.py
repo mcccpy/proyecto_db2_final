@@ -103,6 +103,8 @@ class PruebasReportes(unittest.TestCase):
             patch("consultas.ventas_por_vendedor", return_value=[]),
             patch("consultas.ventas_por_mes", return_value=por_mes),
             patch("consultas.resumen_stock", return_value=stock),
+            patch("consultas.descuentos_por_mes", return_value=[]),
+            patch("consultas.oferta_mas_usada", return_value=None),
             patch(
                 "consultas.ventas_a_plazos_pendientes",
                 return_value=[{"saldo_usd": 25000.0}]

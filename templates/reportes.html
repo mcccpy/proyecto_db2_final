@@ -136,6 +136,41 @@
   </div>
 </section>
 
+{# HU-03: dinero descontado con ofertas por mes y la oferta más usada #}
+<section class="reportes-seccion" aria-labelledby="reportes-descuentos-titulo">
+  <div class="reportes-seccion-cabecera">
+    <div>
+      <h2 id="reportes-descuentos-titulo" class="reportes-titulo-grafico">Descuentos por mes</h2>
+      <p class="reportes-descripcion">Dinero descontado con ofertas y ventas que usaron un descuento</p>
+    </div>
+    {% if oferta_mas_usada %}
+    <span class="reportes-fecha">
+      Oferta más usada: <strong>{{ oferta_mas_usada.codigo }}</strong>
+      ({{ oferta_mas_usada.veces_usada }} {{ 'vez' if oferta_mas_usada.veces_usada == 1 else 'veces' }},
+      $ {{ '{:,.2f}'.format(oferta_mas_usada.total_descontado) }} descontados)
+    </span>
+    {% else %}
+    <span class="reportes-fecha">Todavía no se usó ninguna oferta</span>
+    {% endif %}
+  </div>
+  <div class="table-responsive">
+    <table class="table reportes-tabla align-middle mb-0">
+      <thead><tr><th scope="col">Mes</th><th scope="col" class="text-end">Ventas con descuento</th><th scope="col" class="text-end">Total descontado</th></tr></thead>
+      <tbody>
+        {% for mes in descuentos_por_mes_actual %}
+        <tr>
+          <th scope="row">{{ mes.mes }}</th>
+          <td class="text-end">{{ mes.ventas_con_descuento }}</td>
+          <td class="text-end">{% if mes.total_descontado %}$ {{ '{:,.2f}'.format(mes.total_descontado) }}{% else %}<span class="text-muted">Sin descuentos</span>{% endif %}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3" class="text-muted">No hay ventas registradas para mostrar.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
 {% set titulos_graficos = {
   'ventas_por_vendedor': ('Ventas por vendedor', 'Vendedor'),
   'ventas_por_mes': ('Ventas por mes', 'Mes'),

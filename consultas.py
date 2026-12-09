@@ -165,6 +165,9 @@ def construir_reporte(db, reporte_anterior=None, fecha_creacion=None) -> dict:
     datos_por_vendedor = ventas_por_vendedor(db)
     datos_por_mes = ventas_por_mes(db)
     datos_stock = resumen_stock(db)
+    # HU-03: descuentos por mes y oferta más usada (quedan guardados en el snapshot)
+    datos_descuentos = descuentos_por_mes(db)
+    oferta_top = oferta_mas_usada(db)
 
     categorias = _agregar_puestos(
         categorias,
@@ -184,12 +187,14 @@ def construir_reporte(db, reporte_anterior=None, fecha_creacion=None) -> dict:
             ventas_por_mes_actual=datos_por_mes,
             resumen_stock_actual=datos_stock
         ),
+        "oferta_mas_usada": oferta_top,
         "graficos": [
             {"tipo": "ventas_por_categoria", "datos": categorias},
             {"tipo": "ranking_modelos", "datos": ranking_modelos},
             {"tipo": "ventas_por_vendedor", "datos": datos_por_vendedor},
             {"tipo": "ventas_por_mes", "datos": datos_por_mes},
             {"tipo": "resumen_stock", "datos": datos_stock},
+            {"tipo": "descuentos_por_mes", "datos": datos_descuentos},
         ],
     }
 
@@ -300,6 +305,111 @@ def ventas_por_mes(db) -> list[dict]:
         }
     ]
     return list(db["ventas"].aggregate(pipeline))
+
+
+def descuentos_por_mes(db) -> list[dict]:
+    """
+    HU-03: Dinero descontado con ofertas en cada mes.
+    Retorna: [{mes: "2026-11", total_descontado, ventas_con_descuento}]
+    """
+    pipeline = [
+        # $match: Ignora las ventas canceladas (igual que el resto de reportes)
+        {
+            "$match": {
+                "estado_venta": {"$ne": "cancelada"}
+            }
+        },
+        # $group: Agrupa por mes de 'fecha_venta' ("YYYY-MM"), suma los descuentos
+        # y cuenta solo las ventas cuyo descuento es mayor a 0
+        {
+            "$group": {
+                "_id": {
+                    "$dateToString": {"format": "%Y-%m", "date": "$fecha_venta"}
+                },
+                # $ifNull: si una venta no tuviera el campo, se cuenta como 0
+                "total_descontado": {
+                    "$sum": {"$ifNull": ["$pago.total_descuentos", 0]}
+                },
+                # $cond: suma 1 si la venta tuvo descuento, 0 si no
+                "ventas_con_descuento": {
+                    "$sum": {
+                        "$cond": [{"$gt": ["$pago.total_descuentos", 0]}, 1, 0]
+                    }
+                }
+            }
+        },
+        # $sort: Ordena del mes más antiguo al más reciente
+        {
+            "$sort": {"_id": 1}
+        },
+        # $project: Renombra '_id' a 'mes' y redondea el total a 2 decimales
+        {
+            "$project": {
+                "_id": 0,
+                "mes": "$_id",
+                "total_descontado": {"$round": ["$total_descontado", 2]},
+                "ventas_con_descuento": 1
+            }
+        }
+    ]
+    return list(db["ventas"].aggregate(pipeline))
+
+
+def oferta_mas_usada(db) -> dict | None:
+    """
+    HU-03: Código de oferta aplicado a más unidades vendidas.
+    Retorna: {codigo, veces_usada, total_descontado} o None si no hay ofertas usadas.
+    """
+    pipeline = [
+        # $match: Ignora las ventas canceladas
+        {
+            "$match": {
+                "estado_venta": {"$ne": "cancelada"}
+            }
+        },
+        # $unwind: Separa cada unidad vendida en su propio documento,
+        # porque el descuento se aplica por unidad
+        {
+            "$unwind": "$unidades_vendidas"
+        },
+        # $match: Se queda solo con las unidades que tienen una oferta aplicada
+        # (descuento_aplicado es null cuando no hubo oferta)
+        {
+            "$match": {
+                "unidades_vendidas.descuento_aplicado": {"$ne": None}
+            }
+        },
+        # $group: Agrupa por código de oferta, cuenta usos y suma lo descontado
+        {
+            "$group": {
+                "_id": "$unidades_vendidas.descuento_aplicado.codigo",
+                "veces_usada": {"$sum": 1},
+                "total_descontado": {
+                    "$sum": "$unidades_vendidas.descuento_aplicado.monto_descontado"
+                }
+            }
+        },
+        # $sort: La más usada primero; si empatan, la que más descontó
+        {
+            "$sort": {"veces_usada": -1, "total_descontado": -1, "_id": 1}
+        },
+        # $limit: Solo interesa la primera (la más usada)
+        {
+            "$limit": 1
+        },
+        # $project: Renombra '_id' a 'codigo' y redondea el total
+        {
+            "$project": {
+                "_id": 0,
+                "codigo": "$_id",
+                "veces_usada": 1,
+                "total_descontado": {"$round": ["$total_descontado", 2]}
+            }
+        }
+    ]
+    resultado = list(db["ventas"].aggregate(pipeline))
+    # Si ninguna venta usó ofertas, devolvemos None para que la página no se rompa
+    return resultado[0] if resultado else None
 
 
 def resumen_stock(db) -> list[dict]:
