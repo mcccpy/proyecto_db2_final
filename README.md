@@ -50,12 +50,12 @@ y muestra **"Sin conexión a la base de datos"**.
 
 ## Cargar datos de prueba (seed.py)
 
-`seed.py` (de Mateo) **borra** las colecciones `usuarios`, `modelos_autos`, `ventas`, `consultas` y `reportes` de la base
+`seed.py` (de Mateo) **borra** las colecciones `usuarios`, `modelos_autos`, `ventas` y `consultas` de la base
 `proyecto_concecionaria` y las vuelve a llenar con datos de demostración: 14 usuarios, 10 modelos con sus
-unidades y ofertas, 15 ventas, 8 consultas y 3 snapshots agregados de reportes. Para que tome la `MONGO_URI` del `.env`, ejecútalo así (con el venv activo):
+unidades y ofertas, 15 ventas y 8 consultas. Para que tome la `MONGO_URI` del `.env`, ejecútalo así (con el venv activo):
 
 ```powershell
-python seed.py
+python -c "from dotenv import load_dotenv; load_dotenv(); import seed; seed.run_seed()"
 ```
 
 ## Modelo de datos
@@ -73,7 +73,6 @@ Base `proyecto_concecionaria`. Se combinan dos patrones:
 | `usuarios` | Clientes (rol `comprador`) y vendedores (rol `vendedor`). No hay login |
 | `ventas` | Ventas con referencia extendida y datos de pago (y plan de cuotas si es a plazos) |
 | `consultas` | Consultas y reclamos de clientes (se usan en el dashboard) |
-| `reportes` | Snapshots pre-agregados de KPIs y gráficos, con posiciones comparadas contra el snapshot anterior |
 
 Al registrar una venta se usa una **transacción**: se inserta el cliente nuevo (si corresponde), se marca la unidad
 como vendida con el operador posicional `$` y se inserta la venta. O se guarda todo o no se guarda nada.
@@ -98,9 +97,8 @@ routes/
   ventas.py            # /ventas (ventas y pago de cuotas)
   ofertas.py           # /ofertas
   dashboard.py         # /dashboard
-  reportes.py          # /reportes y acciones para actualizar/guardar snapshots
 templates/
-  base.html, index.html, error.html, dashboard.html, reportes.html
+  base.html, index.html, error.html, dashboard.html
   autos/  clientes/  ventas/  ofertas/
 static/
   css/style.css
@@ -131,9 +129,6 @@ requirements.txt, .env.example, .gitignore
 | GET | `/ofertas` · GET, POST `/ofertas/new` | Lista y creación de ofertas |
 | GET, POST | `/ofertas/<modelo_id>/<codigo>/edit` · `/delete` | Editar y eliminar ofertas |
 | GET | `/dashboard` | Más vendidos, ventas por vendedor y por mes, stock, consultas y plazos |
-| GET | `/reportes` | KPIs y gráficos actuales comparados con el último snapshot guardado |
-| POST | `/reportes/actualizar` | Recalcular y mostrar los datos actuales sin guardar un snapshot |
-| POST | `/reportes/guardar` | Guardar un snapshot de KPIs y gráficos en `reportes` |
 
 ## Funcionalidades
 
@@ -144,7 +139,6 @@ requirements.txt, .env.example, .gitignore
 - Ventas al contado o a plazos, con cliente existente o nuevo; seguimiento y pago de cuotas.
 - Ofertas por porcentaje o monto fijo con fechas de vigencia; precio con descuento en catálogo, detalle e inicio.
 - Dashboard con las agregaciones de `consultas.py`.
-- Reportes de ventas por categoría, ranking completo de modelos y comparativas con snapshots guardados.
 - Validaciones con mensajes en español y página 404 para rutas o identificadores inválidos.
 
 ## Documentación

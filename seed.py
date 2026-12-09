@@ -4,10 +4,6 @@ from datetime import datetime, timedelta, timezone
 from bson import ObjectId
 from pymongo import MongoClient
 import certifi
-from dotenv import load_dotenv
-from consultas import guardar_reporte
-
-load_dotenv()
 
 # Puedes definir MONGO_URI en tus variables de entorno o pegarla directamente aquí
 MONGO_URI = os.getenv(
@@ -21,7 +17,7 @@ def run_seed():
     db = client["proyecto_concecionaria"]
 
     # 1. Limpiar colecciones existentes
-    colecciones = ["usuarios", "modelos_autos", "ventas", "consultas", "reportes"]
+    colecciones = ["usuarios", "modelos_autos", "ventas", "consultas"]
     for col in colecciones:
         db[col].delete_many({})
 
@@ -581,16 +577,7 @@ def run_seed():
     db["consultas"].insert_many(consultas_data)
 
     # =========================================================================
-    # 6. REPORTES HISTÓRICOS (snapshots de los datos agregados)
-    # =========================================================================
-    for dias_antes in (60, 30, 7):
-        guardar_reporte(
-            db,
-            fecha_creacion=ahora - timedelta(days=dias_antes)
-        )
-
-    # =========================================================================
-    # 7. RESUMEN DE DOCUMENTOS INSERTADOS
+    # 6. RESUMEN DE DOCUMENTOS INSERTADOS
     # =========================================================================
     print("Seed ejecutado correctamente en 'proyecto_concecionaria':")
     for col in colecciones:
