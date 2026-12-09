@@ -130,6 +130,9 @@ def _preparar_datos_vista(db):
         "ultimo_reporte": ultimo_reporte,
         "categorias_actuales": graficos_actuales.get("ventas_por_categoria", []),
         "ranking_modelos_actual": graficos_actuales.get("ranking_modelos", []),
+        # HU-03: descuentos por mes y oferta más usada
+        "descuentos_por_mes_actual": graficos_actuales.get("descuentos_por_mes", []),
+        "oferta_mas_usada": reporte_actual.get("oferta_mas_usada"),
         "comparaciones_kpis": comparaciones_kpis,
         "comparaciones_graficos": comparaciones_graficos,
         "historial_reportes": historial_reportes,
